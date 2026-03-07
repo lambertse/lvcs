@@ -1,2 +1,67 @@
 #include "git/CommandParser.h"
 
+#include <cxxopts/cxxopts.hpp>
+
+#include "git/Command.h"
+
+namespace git::command_parser {
+// --- Internal helper functions ---
+namespace {
+ICommandPtr parseCommandType(const std::string& commandType);
+}
+
+ICommandPtr parseCommand(const int argc, const char* argv[]) {
+  ICommandPtr command = nullptr;
+
+  command = parseCommandType(std::string(argv[1]));
+  if (!command) {
+    return nullptr;
+  }
+  argv += 2;
+  command->parse(argv);
+  return command;
+}
+
+namespace {
+
+ICommandPtr parseCommandType(const std::string& commandType) {
+  if (commandType == "init") {
+    return std::make_shared<InitCommand>();
+  } else if (commandType == "clone") {
+    return std::make_shared<CloneCommand>();
+  } else if (commandType == "status") {
+    return std::make_shared<StatusCommand>();
+  } else if (commandType == "add") {
+    return std::make_shared<AddCommand>();
+  } else if (commandType == "reset") {
+    return std::make_shared<ResetCommand>();
+  } else if (commandType == "commit") {
+    return std::make_shared<CommitCommand>();
+  } else if (commandType == "log") {
+    return std::make_shared<LogCommand>();
+  } else if (commandType == "diff") {
+    return std::make_shared<DiffCommand>();
+  } else if (commandType == "branch") {
+    return std::make_shared<BranchCommand>();
+  } else if (commandType == "switch" || commandType == "checkout") {
+    return std::make_shared<CheckoutCommand>();
+  } else if (commandType == "merge") {
+    return std::make_shared<MergeCommand>();
+  } else if (commandType == "cherry-pick") {
+    return std::make_shared<CherryPickCommand>();
+  } else if (commandType == "fetch") {
+    return std::make_shared<FetchCommand>();
+  } else if (commandType == "pull") {
+    return std::make_shared<PullCommand>();
+  } else if (commandType == "push") {
+    return std::make_shared<PushCommand>();
+  } else if (commandType == "stash") {
+    return std::make_shared<StashCommand>();
+  } else if (commandType == "clean") {
+    return std::make_shared<CleanCommand>();
+  }
+  return nullptr;
+}
+
+}  // namespace
+}  // namespace git::command_parser

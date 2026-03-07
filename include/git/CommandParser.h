@@ -1,13 +1,8 @@
 #pragma once
+#include "git/Command.h"
 
-namespace git {
+namespace git::command_parser {
 
-class CommandParser {
-public:
-    CommandParser() = default;
-    ~CommandParser() = default;
-private:
-    // Add any necessary private members or methods here
-};
+ICommandPtr parseCommand(const int argc, const char* argv[]);
 
-} // namespace git
+}  // namespace git::command_parser

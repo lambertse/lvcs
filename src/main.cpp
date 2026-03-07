@@ -1,12 +1,8 @@
-#include "git/Logger.h"
-#include "git/utils/FileSystem.h"
-#include <filesystem>
+#include "git/Command.h"
+#include "git/CommandParser.h"
 
-int main(int argc, char* argv[]) {
-  LOG_INFO("This is an info message.");
-  LOG_DEBUG("This is a debug message.");
-  LOG_ERROR("This is an error message.");
-
-  fs::exists("test.txt") ? LOG_INFO("File exists.") : LOG_ERROR("File does not exist.");
+int main(int argc, const char* argv[]) {
+  git::ICommandPtr command = git::command_parser::parseCommand(argc, argv);
+  command->execute();
   return 0;
 }
