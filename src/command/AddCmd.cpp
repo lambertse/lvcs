@@ -12,6 +12,6 @@ GIT_RC AddCommand::execute() {
   return 0;
 }
 
-GIT_RC AddCommand::parse(const char* argv[]) { return 0; }
+GIT_RC AddCommand::parse(int argc, const char* argv[]) { return 0; }
 
 }  // namespace git

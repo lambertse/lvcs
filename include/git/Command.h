@@ -8,7 +8,7 @@ class ICommand {
  public:
   virtual ~ICommand() = default;
   virtual GIT_RC execute() = 0;
-  virtual GIT_RC parse(const char* argv[]) = 0;
+  virtual GIT_RC parse(int argc, const char* argv[]) = 0;
 };
 
 using ICommandPtr = std::shared_ptr<ICommand>;
@@ -18,7 +18,7 @@ class InitCommand : public ICommand {
   InitCommand();
   ~InitCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -28,9 +28,11 @@ class CloneCommand : public ICommand {
   CloneCommand();
   ~CloneCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
+  std::string url_;
+  std::string path_;
 };
 
 class StatusCommand : public ICommand {
@@ -38,7 +40,7 @@ class StatusCommand : public ICommand {
   StatusCommand();
   ~StatusCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -48,7 +50,7 @@ class AddCommand : public ICommand {
   AddCommand();
   ~AddCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -58,7 +60,7 @@ class ResetCommand : public ICommand {
   ResetCommand();
   ~ResetCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -68,7 +70,7 @@ class CommitCommand : public ICommand {
   CommitCommand();
   ~CommitCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -78,7 +80,7 @@ class LogCommand : public ICommand {
   LogCommand();
   ~LogCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -88,7 +90,7 @@ class DiffCommand : public ICommand {
   DiffCommand();
   ~DiffCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -98,7 +100,7 @@ class BranchCommand : public ICommand {
   BranchCommand();
   ~BranchCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -108,7 +110,7 @@ class CheckoutCommand : public ICommand {
   CheckoutCommand();
   ~CheckoutCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -118,7 +120,7 @@ class MergeCommand : public ICommand {
   MergeCommand();
   ~MergeCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -128,7 +130,7 @@ class RebaseCommand : public ICommand {
   RebaseCommand();
   ~RebaseCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -138,7 +140,7 @@ class CherryPickCommand : public ICommand {
   CherryPickCommand();
   ~CherryPickCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -148,7 +150,7 @@ class FetchCommand : public ICommand {
   FetchCommand();
   ~FetchCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -158,7 +160,7 @@ class PullCommand : public ICommand {
   PullCommand();
   ~PullCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -168,7 +170,7 @@ class PushCommand : public ICommand {
   PushCommand();
   ~PushCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -178,7 +180,7 @@ class StashCommand : public ICommand {
   StashCommand();
   ~StashCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };
@@ -188,7 +190,7 @@ class CleanCommand : public ICommand {
   CleanCommand();
   ~CleanCommand() override;
   virtual GIT_RC execute() override;
-  virtual GIT_RC parse(const char* arv[]) override;
+  virtual GIT_RC parse(int argc, const char* arv[]) override;
 
  private:
 };

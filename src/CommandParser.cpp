@@ -3,6 +3,7 @@
 #include <cxxopts/cxxopts.hpp>
 
 #include "git/Command.h"
+#include "git/ReturnCode.h"
 
 namespace git::command_parser {
 // --- Internal helper functions ---
@@ -17,8 +18,12 @@ ICommandPtr parseCommand(const int argc, const char* argv[]) {
   if (!command) {
     return nullptr;
   }
-  argv += 2;
-  command->parse(argv);
+  argv += 1;
+  GIT_RC rc = command->parse(argc - 1, argv);
+
+  if (RC_FAILURE(rc)) {
+    return nullptr;
+  }
   return command;
 }
 

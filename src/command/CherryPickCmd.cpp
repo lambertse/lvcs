@@ -8,7 +8,7 @@ CherryPickCommand::CherryPickCommand() = default;
 
 GIT_RC CherryPickCommand::execute() { return 0; }
 
-GIT_RC CherryPickCommand::parse(const char* argv[]) { return 0; }
+GIT_RC CherryPickCommand::parse(int argc, const char* argv[]) { return 0; }
 
 }  // namespace git
 

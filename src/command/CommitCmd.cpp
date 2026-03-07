@@ -8,7 +8,7 @@ CommitCommand::CommitCommand() = default;
 
 GIT_RC CommitCommand::execute() { return 0; }
 
-GIT_RC CommitCommand::parse(const char* argv[]) { return 0; }
+GIT_RC CommitCommand::parse(int argc, const char* argv[]) { return 0; }
 
 }  // namespace git
 

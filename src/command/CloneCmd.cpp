@@ -1,4 +1,9 @@
+#include <cxxopts/cxxopts.hpp>
+#include <iostream>
+
 #include "git/Command.h"
+#include "git/Logger.h"
+#include "git/ReturnCode.h"
 
 namespace git {
 
@@ -6,9 +11,51 @@ CloneCommand::~CloneCommand() = default;
 
 CloneCommand::CloneCommand() = default;
 
-GIT_RC CloneCommand::execute() { return 0; }
+GIT_RC CloneCommand::execute() {
+  if (url_.empty()) {
+    return RC_ERROR_MISSING_ARGUMENT;
+  }
+  LOG_INFO("Cloning %s into %s", url_.c_str(), path_.c_str());
+  return RC_OK;
+}
 
-GIT_RC CloneCommand::parse(const char* argv[]) { return 0; }
+GIT_RC CloneCommand::parse(int argc, const char* argv[]) {
+  std::unique_ptr<cxxopts::Options> allocated(
+      new cxxopts::Options(argv[0], " - git clone command"));
+  auto& options = *allocated;
+
+  // clang-format off
+  options.set_width(70)
+      .set_tab_expansion()
+      .allow_unrecognised_options()
+      .show_positional_help()
+      .add_options()
+      ("h,help", "Print help")
+      ("url", "Repository URL to clone", cxxopts::value<std::string>())
+      ("path", "Directory to clone into (optional)", cxxopts::value<std::string>()->default_value("."));
+
+  // clang-format on
+  options.parse_positional({"url", "path"});
+  options.positional_help("<url> [path]");
+
+  auto result = options.parse(argc, argv);
+  if (result.count("help")) {
+    std::cout << options.help() << std::endl;
+    return RC_OK;
+  }
+
+  if (result.count("url")) {
+    url_ = result["url"].as<std::string>();
+    LOG_VERBOSE("URL: %s", url_.c_str());
+  } else {
+    LOG_ERROR("URL is required for 'git clone' command");
+    return RC_ERROR_MISSING_ARGUMENT;
+  }
+
+  path_ = result["path"].as<std::string>();
+  LOG_VERBOSE("Path: %s", path_.c_str());
+
+  return RC_OK;
+}
 
 }  // namespace git
-

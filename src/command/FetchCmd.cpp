@@ -8,7 +8,7 @@ FetchCommand::FetchCommand() = default;
 
 GIT_RC FetchCommand::execute() { return 0; }
 
-GIT_RC FetchCommand::parse(const char* argv[]) { return 0; }
+GIT_RC FetchCommand::parse(int argc, const char* argv[]) { return 0; }
 
 }  // namespace git
 
