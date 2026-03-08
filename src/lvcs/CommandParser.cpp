@@ -64,6 +64,8 @@ ICommandPtr parseCommandType(const std::string& commandType) {
     return std::make_shared<StashCommand>();
   } else if (commandType == "clean") {
     return std::make_shared<CleanCommand>();
+  } else if (commandType == "config") {
+    return std::make_shared<ConfigCommand>();
   }
   return nullptr;
 }

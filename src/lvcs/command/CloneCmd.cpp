@@ -1,5 +1,4 @@
 #include <cxxopts/cxxopts.hpp>
-#include <iostream>
 
 #include "lvcs/Command.h"
 #include "lvcs/Logger.h"
@@ -12,11 +11,16 @@ CloneCommand::~CloneCommand() = default;
 CloneCommand::CloneCommand() = default;
 
 LVCS_RC CloneCommand::execute() {
+  LVCS_RC rc = 0;
+  if (RC_SUCCESS(rc = LVCSCommand::execute())) {
+    return rc;
+  }
+
   if (url_.empty()) {
     return RC_ERROR_MISSING_ARGUMENT;
   }
   LOG_INFO("Cloning %s into %s", url_.c_str(), path_.c_str());
-  return RC_OK;
+  return rc;
 }
 
 LVCS_RC CloneCommand::parse(int argc, const char* argv[]) {
@@ -40,7 +44,7 @@ LVCS_RC CloneCommand::parse(int argc, const char* argv[]) {
 
   auto result = options.parse(argc, argv);
   if (result.count("help")) {
-    std::cout << options.help() << std::endl;
+    helpString_ = options.help();
     return RC_OK;
   }
 

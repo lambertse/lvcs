@@ -13,6 +13,13 @@
   - [ ] `--depth <n>`
   - [ ] `--single-branch`
   - [ ] `--recurse-submodules`
+- [ ] `lvcs config`
+  - [ ] `--global`
+  - [ ] `--local`
+  - [ ] `user.name "<name>"`
+  - [ ] `user.email "<email>"`
+  - [ ] `remote.<name>.url <url>`
+  - [ ] `remote.<name>.fetch <refspec>`
 
 ## Staging & Snapshots
 - [ ] `lvcs status`

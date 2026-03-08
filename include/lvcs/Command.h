@@ -11,9 +11,20 @@ class ICommand {
   virtual LVCS_RC parse(int argc, const char* argv[]) = 0;
 };
 
+class LVCSCommand : public ICommand {
+ public:
+  LVCSCommand() = default;
+  ~LVCSCommand() override = default;
+  virtual LVCS_RC execute() override;
+  virtual LVCS_RC parse(int argc, const char* argv[]) override;
+
+ protected:
+  std::string helpString_;
+};
+
 using ICommandPtr = std::shared_ptr<ICommand>;
 
-class InitCommand : public ICommand {
+class InitCommand : public LVCSCommand {
  public:
   InitCommand();
   ~InitCommand() override;
@@ -23,7 +34,7 @@ class InitCommand : public ICommand {
  private:
 };
 
-class CloneCommand : public ICommand {
+class CloneCommand : public LVCSCommand {
  public:
   CloneCommand();
   ~CloneCommand() override;
@@ -35,7 +46,7 @@ class CloneCommand : public ICommand {
   std::string path_;
 };
 
-class StatusCommand : public ICommand {
+class StatusCommand : public LVCSCommand {
  public:
   StatusCommand();
   ~StatusCommand() override;
@@ -45,7 +56,7 @@ class StatusCommand : public ICommand {
  private:
 };
 
-class AddCommand : public ICommand {
+class AddCommand : public LVCSCommand {
  public:
   AddCommand();
   ~AddCommand() override;
@@ -55,7 +66,7 @@ class AddCommand : public ICommand {
  private:
 };
 
-class ResetCommand : public ICommand {
+class ResetCommand : public LVCSCommand {
  public:
   ResetCommand();
   ~ResetCommand() override;
@@ -65,7 +76,7 @@ class ResetCommand : public ICommand {
  private:
 };
 
-class CommitCommand : public ICommand {
+class CommitCommand : public LVCSCommand {
  public:
   CommitCommand();
   ~CommitCommand() override;
@@ -75,7 +86,7 @@ class CommitCommand : public ICommand {
  private:
 };
 
-class LogCommand : public ICommand {
+class LogCommand : public LVCSCommand {
  public:
   LogCommand();
   ~LogCommand() override;
@@ -85,7 +96,7 @@ class LogCommand : public ICommand {
  private:
 };
 
-class DiffCommand : public ICommand {
+class DiffCommand : public LVCSCommand {
  public:
   DiffCommand();
   ~DiffCommand() override;
@@ -95,7 +106,7 @@ class DiffCommand : public ICommand {
  private:
 };
 
-class BranchCommand : public ICommand {
+class BranchCommand : public LVCSCommand {
  public:
   BranchCommand();
   ~BranchCommand() override;
@@ -105,7 +116,7 @@ class BranchCommand : public ICommand {
  private:
 };
 
-class CheckoutCommand : public ICommand {
+class CheckoutCommand : public LVCSCommand {
  public:
   CheckoutCommand();
   ~CheckoutCommand() override;
@@ -115,7 +126,7 @@ class CheckoutCommand : public ICommand {
  private:
 };
 
-class MergeCommand : public ICommand {
+class MergeCommand : public LVCSCommand {
  public:
   MergeCommand();
   ~MergeCommand() override;
@@ -125,7 +136,7 @@ class MergeCommand : public ICommand {
  private:
 };
 
-class RebaseCommand : public ICommand {
+class RebaseCommand : public LVCSCommand {
  public:
   RebaseCommand();
   ~RebaseCommand() override;
@@ -135,7 +146,7 @@ class RebaseCommand : public ICommand {
  private:
 };
 
-class CherryPickCommand : public ICommand {
+class CherryPickCommand : public LVCSCommand {
  public:
   CherryPickCommand();
   ~CherryPickCommand() override;
@@ -145,7 +156,7 @@ class CherryPickCommand : public ICommand {
  private:
 };
 
-class FetchCommand : public ICommand {
+class FetchCommand : public LVCSCommand {
  public:
   FetchCommand();
   ~FetchCommand() override;
@@ -155,7 +166,7 @@ class FetchCommand : public ICommand {
  private:
 };
 
-class PullCommand : public ICommand {
+class PullCommand : public LVCSCommand {
  public:
   PullCommand();
   ~PullCommand() override;
@@ -165,7 +176,7 @@ class PullCommand : public ICommand {
  private:
 };
 
-class PushCommand : public ICommand {
+class PushCommand : public LVCSCommand {
  public:
   PushCommand();
   ~PushCommand() override;
@@ -175,7 +186,7 @@ class PushCommand : public ICommand {
  private:
 };
 
-class StashCommand : public ICommand {
+class StashCommand : public LVCSCommand {
  public:
   StashCommand();
   ~StashCommand() override;
@@ -185,7 +196,7 @@ class StashCommand : public ICommand {
  private:
 };
 
-class CleanCommand : public ICommand {
+class CleanCommand : public LVCSCommand {
  public:
   CleanCommand();
   ~CleanCommand() override;
@@ -193,5 +204,19 @@ class CleanCommand : public ICommand {
   virtual LVCS_RC parse(int argc, const char* arv[]) override;
 
  private:
+};
+
+class ConfigCommand : public LVCSCommand {
+ public:
+  ConfigCommand();
+  ~ConfigCommand() override;
+  virtual LVCS_RC execute() override;
+  virtual LVCS_RC parse(int argc, const char* arv[]) override;
+
+  enum class Mode { Local, Global };
+
+ private:
+  Mode mode_;
+  std::shared_ptr<class Config> config_;
 };
 }  // namespace lvcs

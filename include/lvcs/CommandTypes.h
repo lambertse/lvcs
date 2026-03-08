@@ -1,9 +1,11 @@
+#pragma once
 
 namespace lvcs {
 enum class CommandType {
   // Getting started & config
   INIT,
   CLONE,
+  CONFIG,
   // Staging & scnapshotting
   STATUS,
   ADD,
