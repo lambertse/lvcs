@@ -1,11 +1,11 @@
-#include "git/CommandParser.h"
+#include "lvcs/CommandParser.h"
 
 #include <cxxopts/cxxopts.hpp>
 
-#include "git/Command.h"
-#include "git/ReturnCode.h"
+#include "lvcs/Command.h"
+#include "lvcs/ReturnCode.h"
 
-namespace git::command_parser {
+namespace lvcs::command_parser {
 // --- Internal helper functions ---
 namespace {
 ICommandPtr parseCommandType(const std::string& commandType);
@@ -19,7 +19,7 @@ ICommandPtr parseCommand(const int argc, const char* argv[]) {
     return nullptr;
   }
   argv += 1;
-  GIT_RC rc = command->parse(argc - 1, argv);
+  LVCS_RC rc = command->parse(argc - 1, argv);
 
   if (RC_FAILURE(rc)) {
     return nullptr;
@@ -69,4 +69,4 @@ ICommandPtr parseCommandType(const std::string& commandType) {
 }
 
 }  // namespace
-}  // namespace git::command_parser
+}  // namespace lvcs::command_parser

@@ -1,10 +1,10 @@
-#include "git/utils/SHA256.h"
+#include "lvcs/utils/SHA256.h"
 
 #include <cstring>
 #include <iomanip>
 #include <sstream>
 
-namespace git::utils {
+namespace lvcs::utils {
 
 constexpr std::array<uint32_t, 64> SHA256::K;
 
@@ -160,4 +160,4 @@ Bytes SHA256::toBytes(const Digest& digest) {
 
   return s.str();
 }
-}  // namespace git::utils
+}  // namespace lvcs::utils

@@ -160,7 +160,7 @@ toLocalString(std::string s)
 CXXOPTS_DIAGNOSTIC_PUSH
 CXXOPTS_IGNORE_WARNING("-Wnon-virtual-dtor")
 // This will be ignored under other compilers like LLVM clang.
-class UnicodeStringIterator
+class UnicodeStrinlvcserator
 {
   public:
 
@@ -170,7 +170,7 @@ class UnicodeStringIterator
   using pointer = value_type*;
   using reference = value_type&;
 
-  UnicodeStringIterator(const icu::UnicodeString* string, int32_t pos)
+  UnicodeStrinlvcserator(const icu::UnicodeString* string, int32_t pos)
   : s(string)
   , i(pos)
   {
@@ -183,28 +183,28 @@ class UnicodeStringIterator
   }
 
   bool
-  operator==(const UnicodeStringIterator& rhs) const
+  operator==(const UnicodeStrinlvcserator& rhs) const
   {
     return s == rhs.s && i == rhs.i;
   }
 
   bool
-  operator!=(const UnicodeStringIterator& rhs) const
+  operator!=(const UnicodeStrinlvcserator& rhs) const
   {
     return !(*this == rhs);
   }
 
-  UnicodeStringIterator&
+  UnicodeStrinlvcserator&
   operator++()
   {
     ++i;
     return *this;
   }
 
-  UnicodeStringIterator
+  UnicodeStrinlvcserator
   operator+(int32_t v)
   {
-    return UnicodeStringIterator(s, i + v);
+    return UnicodeStrinlvcserator(s, i + v);
   }
 
   private:
@@ -274,17 +274,17 @@ empty(const String& s)
 namespace std {
 
 inline
-cxxopts::UnicodeStringIterator
+cxxopts::UnicodeStrinlvcserator
 begin(const icu::UnicodeString& s)
 {
-  return cxxopts::UnicodeStringIterator(&s, 0);
+  return cxxopts::UnicodeStrinlvcserator(&s, 0);
 }
 
 inline
-cxxopts::UnicodeStringIterator
+cxxopts::UnicodeStrinlvcserator
 end(const icu::UnicodeString& s)
 {
-  return cxxopts::UnicodeStringIterator(&s, s.length());
+  return cxxopts::UnicodeStrinlvcserator(&s, s.length());
 }
 
 } // namespace std
@@ -1002,7 +1002,7 @@ checked_negate(R& r, T&& t, const std::string&, std::true_type)
 {
   // if we got to here, then `t` is a positive number that fits into
   // `R`. So to avoid MSVC C4146, we first cast it to `R`.
-  // See https://github.com/jarro2783/cxxopts/issues/62 for more details.
+  // See https://lvcshub.com/jarro2783/cxxopts/issues/62 for more details.
   r = static_cast<R>(-static_cast<R>(t-1)-1);
 }
 
@@ -1030,19 +1030,19 @@ integer_parser(const std::string& text, T& value)
 
   for (char ch : value_match)
   {
-    US digit = 0;
+    US dilvcs = 0;
 
     if (ch >= '0' && ch <= '9')
     {
-      digit = static_cast<US>(ch - '0');
+      dilvcs = static_cast<US>(ch - '0');
     }
     else if (base == 16 && ch >= 'a' && ch <= 'f')
     {
-      digit = static_cast<US>(ch - 'a' + 10);
+      dilvcs = static_cast<US>(ch - 'a' + 10);
     }
     else if (base == 16 && ch >= 'A' && ch <= 'F')
     {
-      digit = static_cast<US>(ch - 'A' + 10);
+      dilvcs = static_cast<US>(ch - 'A' + 10);
     }
     else
     {
@@ -1063,12 +1063,12 @@ integer_parser(const std::string& text, T& value)
     {
       throw_or_mimic<exceptions::incorrect_argument_type>(text);
     }
-    if (result * base > limit - digit)
+    if (result * base > limit - dilvcs)
     {
       throw_or_mimic<exceptions::incorrect_argument_type>(text);
     }
 
-    result = static_cast<US>(result * base + digit);
+    result = static_cast<US>(result * base + dilvcs);
   }
 
   detail::check_signed_range<T>(negative, result, text);

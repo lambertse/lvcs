@@ -4,9 +4,9 @@
 #include <cstdint>
 #include <string>
 
-#include "git/Types.h"
+#include "lvcs/Types.h"
 
-namespace git::utils {
+namespace lvcs::utils {
 class SHA256 {
  public:
   SHA256();
@@ -44,4 +44,4 @@ class SHA256 {
   void pad();
   void revert(Digest& hash);
 };
-}  // namespace git::utils
+}  // namespace lvcs::utils

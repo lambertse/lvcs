@@ -17,7 +17,7 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 include(GoogleTest)
 
-macro(add_git_test test_name )
+macro(add_lvcs_test test_name )
   set(source_files ${ARGN})  # Capture additional arguments as source files
 
   add_executable(${test_name}
@@ -25,8 +25,9 @@ macro(add_git_test test_name )
     ${source_files}
   )
   target_link_libraries(${test_name} PRIVATE GTest::gtest_main)
+  target_link_libraries(${test_name} PRIVATE ${PROJECT_LIB_NAME})
   gtest_discover_tests(${test_name})
 endmacro()
 
-add_git_test(test_sha256)
+add_lvcs_test(test_sha256)
 

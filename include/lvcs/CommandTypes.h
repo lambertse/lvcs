@@ -1,5 +1,5 @@
 
-namespace git {
+namespace lvcs {
 enum class CommandType {
   // Getting started & config
   INIT,

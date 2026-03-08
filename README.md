@@ -1,13 +1,13 @@
-# Build Own Git
+# Build Own lvcs
 
 
-# Git Commands – Checklist
+# lvcs Commands – Checklist
 
 ## Getting Started & Configuration
-- [] `git init`
+- [] `lvcs init`
   - [ ] `--initial-branch <name>`
   - [ ] `--bare`
-- [ ] `git clone <url>`
+- [ ] `lvcs clone <url>`
   - [ ] `<url> <dir>`
   - [ ] `--branch <name>`
   - [ ] `--depth <n>`
@@ -15,27 +15,27 @@
   - [ ] `--recurse-submodules`
 
 ## Staging & Snapshots
-- [ ] `git status`
+- [ ] `lvcs status`
   - [ ] `-s`
   - [ ] `-b`
-- [ ] `git add`
+- [ ] `lvcs add`
   - [ ] `<pathspec>`
   - [ ] `-A`
   - [ ] `-p`
   - [ ] `-N`
-- [ ] `git reset`
+- [ ] `lvcs reset`
   - [ ] `--soft <commit>`
   - [ ] `--mixed <commit>`
   - [ ] `--hard <commit>`
   - [ ] `<pathspec>`
-- [ ] `git rm`
+- [ ] `lvcs rm`
   - [ ] `<pathspec>`
   - [ ] `--cached`
   - [ ] `-r`
-- [ ] `git mv <src> <dst>`
+- [ ] `lvcs mv <src> <dst>`
 
 ## Committing
-- [ ] `git commit`
+- [ ] `lvcs commit`
   - [ ] `-m "<message>"`
   - [ ] `-a`
   - [ ] `--amend`
@@ -44,7 +44,7 @@
   - [ ] `--squash=<commit>`
 
 ## Inspecting History
-- [ ] `git log`
+- [ ] `lvcs log`
   - [ ] `--oneline`
   - [ ] `--graph`
   - [ ] `--decorate`
@@ -52,16 +52,16 @@
   - [ ] `-p`
   - [ ] `--author="<name>"`
   - [ ] `--since="2024-01-01"`
-- [ ] `git show <obj>`
+- [ ] `lvcs show <obj>`
   - [ ] `--name-only`
   - [ ] `--name-status`
-- [ ] `git diff`
+- [ ] `lvcs diff`
   - [ ] `<commit1> <commit2>`
   - [ ] `--staged`
   - [ ] `<pathspec>`
 
 ## Branching & Tags
-- [ ] `git branch`
+- [ ] `lvcs branch`
   - [ ] list
   - [ ] `-a`
   - [ ] `-r`
@@ -69,15 +69,15 @@
   - [ ] `-D <name>`
   - [ ] `-m <old> <new>`
   - [ ] `<name> <start-point>`
-- [ ] `git switch`
+- [ ] `lvcs switch`
   - [ ] `<branch>`
   - [ ] `-c <branch>`
   - [ ] `-`
-- [ ] `git checkout`
+- [ ] `lvcs checkout`
   - [ ] `<branch>`
   - [ ] `-b <branch>`
   - [ ] `<commit> -- <path>`
-- [ ] `git tag`
+- [ ] `lvcs tag`
   - [ ] list
   - [ ] `<name>`
   - [ ] `-a <name> -m "<msg>"`
@@ -85,12 +85,12 @@
   - [ ] `-l "v1.*"`
 
 ## Merge & Rebase
-- [ ] `git merge <branch>`
+- [ ] `lvcs merge <branch>`
   - [ ] `--no-ff`
   - [ ] `--ff-only`
   - [ ] `--squash`
   - [ ] `--no-commit`
-- [ ] `git rebase`
+- [ ] `lvcs rebase`
   - [ ] `<upstream>`
   - [ ] `<upstream> <branch>`
   - [ ] `-i <upstream>`
@@ -99,33 +99,33 @@
   - [ ] `--abort`
   - [ ] `--skip`
   - [ ] `--edit-todo`
-- [ ] `git cherry-pick <commit>`
+- [ ] `lvcs cherry-pick <commit>`
   - [ ] `-x`
   - [ ] `-n`
   - [ ] `--continue`
   - [ ] `--abort`
-- [ ] `git revert <commit>`
+- [ ] `lvcs revert <commit>`
   - [ ] `-m <parent>`
   - [ ] `--no-commit`
 
 ## Remotes
-- [ ] `git remote`
+- [ ] `lvcs remote`
   - [ ] list
   - [ ] `-v`
   - [ ] `add <name> <url>`
   - [ ] `remove <name>`
   - [ ] `rename <old> <new>`
   - [ ] `set-url <name> <url>`
-- [ ] `git fetch`
+- [ ] `lvcs fetch`
   - [ ] `<remote>`
   - [ ] `--all`
   - [ ] `--prune`
   - [ ] `--tags`
-- [ ] `git pull`
+- [ ] `lvcs pull`
   - [ ] `<remote> <branch>`
   - [ ] `--rebase`
   - [ ] `--ff-only`
-- [ ] `git push`
+- [ ] `lvcs push`
   - [ ] `<remote> <branch>`
   - [ ] `-u <remote> <branch>`
   - [ ] `--force-with-lease`
@@ -133,18 +133,18 @@
   - [ ] `--delete <branch|tag>`
 
 ## Worktree, Stash, Clean
-- [ ] `git worktree`
+- [ ] `lvcs worktree`
   - [ ] `add <path>`
   - [ ] `list`
   - [ ] `remove <path>`
-- [ ] `git stash`
+- [ ] `lvcs stash`
   - [ ] `push -m "<msg>"`
   - [ ] `list`
   - [ ] `show -p`
   - [ ] `apply`
   - [ ] `pop`
   - [ ] `drop`
-- [ ] `git clean`
+- [ ] `lvcs clean`
   - [ ] `-n`
   - [ ] `-f`
   - [ ] `-d`

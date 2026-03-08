@@ -1,17 +1,17 @@
 #include <cxxopts/cxxopts.hpp>
 #include <iostream>
 
-#include "git/Command.h"
-#include "git/Logger.h"
-#include "git/ReturnCode.h"
+#include "lvcs/Command.h"
+#include "lvcs/Logger.h"
+#include "lvcs/ReturnCode.h"
 
-namespace git {
+namespace lvcs {
 
 CloneCommand::~CloneCommand() = default;
 
 CloneCommand::CloneCommand() = default;
 
-GIT_RC CloneCommand::execute() {
+LVCS_RC CloneCommand::execute() {
   if (url_.empty()) {
     return RC_ERROR_MISSING_ARGUMENT;
   }
@@ -19,9 +19,9 @@ GIT_RC CloneCommand::execute() {
   return RC_OK;
 }
 
-GIT_RC CloneCommand::parse(int argc, const char* argv[]) {
+LVCS_RC CloneCommand::parse(int argc, const char* argv[]) {
   std::unique_ptr<cxxopts::Options> allocated(
-      new cxxopts::Options(argv[0], " - git clone command"));
+      new cxxopts::Options(argv[0], " - lvcs clone command"));
   auto& options = *allocated;
 
   // clang-format off
@@ -48,7 +48,7 @@ GIT_RC CloneCommand::parse(int argc, const char* argv[]) {
     url_ = result["url"].as<std::string>();
     LOG_VERBOSE("URL: %s", url_.c_str());
   } else {
-    LOG_ERROR("URL is required for 'git clone' command");
+    LOG_ERROR("URL is required for 'lvcs clone' command");
     return RC_ERROR_MISSING_ARGUMENT;
   }
 
@@ -58,4 +58,4 @@ GIT_RC CloneCommand::parse(int argc, const char* argv[]) {
   return RC_OK;
 }
 
-}  // namespace git
+}  // namespace lvcs
