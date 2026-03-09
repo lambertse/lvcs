@@ -1,27 +1,33 @@
 #include <cxxopts/cxxopts.hpp>
 
-#include "lvcs/Command.h"
 #include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
+#include "lvcs/Step.h"
+#include "lvcs/command/CloneCommand.h"
 
 namespace lvcs {
+
+class CloneStep : public Step {
+ public:
+  CloneStep(const std::string& url, const std::string& path)
+      : url_(url), path_(path) {}
+  ~CloneStep() override = default;
+  LVCS_RC execute() override {
+    LVCS_RC rc = RC_OK;
+    //TODO: Handle clone logic here
+    LOG_VERBOSE("Cloning repository from %s to %s", url_.c_str(),
+                path_.c_str());
+    return rc;
+  }
+
+ private:
+  std::string url_;
+  std::string path_;
+};
 
 CloneCommand::~CloneCommand() = default;
 
 CloneCommand::CloneCommand() = default;
-
-LVCS_RC CloneCommand::execute() {
-  LVCS_RC rc = 0;
-  if (RC_SUCCESS(rc = LVCSCommand::execute())) {
-    return rc;
-  }
-
-  if (url_.empty()) {
-    return RC_ERROR_MISSING_ARGUMENT;
-  }
-  LOG_INFO("Cloning %s into %s", url_.c_str(), path_.c_str());
-  return rc;
-}
 
 LVCS_RC CloneCommand::parse(int argc, const char* argv[]) {
   std::unique_ptr<cxxopts::Options> allocated(
@@ -44,20 +50,24 @@ LVCS_RC CloneCommand::parse(int argc, const char* argv[]) {
 
   auto result = options.parse(argc, argv);
   if (result.count("help")) {
-    helpString_ = options.help();
+    steps_ = std::make_shared<ShowHelpStep>(options.help());
     return RC_OK;
   }
+  StepSharedPtr lastStep = std::make_shared<Step>();
+  steps_ = lastStep;
+  std::string url = "", path = "";
 
   if (result.count("url")) {
-    url_ = result["url"].as<std::string>();
-    LOG_VERBOSE("URL: %s", url_.c_str());
+    url = result["url"].as<std::string>();
+    LOG_VERBOSE("URL: %s", url.c_str());
   } else {
     LOG_ERROR("URL is required for 'lvcs clone' command");
     return RC_ERROR_MISSING_ARGUMENT;
   }
 
-  path_ = result["path"].as<std::string>();
-  LOG_VERBOSE("Path: %s", path_.c_str());
+  path = result["path"].as<std::string>();
+  LOG_VERBOSE("Path: %s", path.c_str());
+  lastStep = lastStep->setNextStep(std::make_shared<CloneStep>(url, path));
 
   return RC_OK;
 }

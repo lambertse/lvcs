@@ -4,6 +4,8 @@
 
 #include "lvcs/Command.h"
 #include "lvcs/ReturnCode.h"
+#include "lvcs/command/ConfigCmd.h"
+#include "lvcs/command/CloneCommand.h"
 
 namespace lvcs::command_parser {
 // --- Internal helper functions ---

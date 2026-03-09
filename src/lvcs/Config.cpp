@@ -13,31 +13,18 @@ namespace lvcs {
 
 Config::Config() {}
 
-LVCS_RC Config::setUserName(const std::string& name) {
-  if (!user_) {
-    user_ = std::make_shared<User>(name, "");
-  } else {
-    user_->setName(name);
-  }
+LVCS_RC Config::setUser(const std::shared_ptr<User>& user) {
+  user_ = user;
   return RC_OK;
 }
 
-LVCS_RC Config::setUserEmail(const std::string& email) {
-  if (!user_) {
-    user_ = std::make_shared<User>("", email);
-  } else {
-    user_->setEmail(email);
-  }
-  return RC_OK;
-}
-
-LVCS_RC Config::exec() {
+LVCS_RC Config::save() {
   LVCS_RC rc = 0;
   if (RC_FAILURE(rc = loadConfig())) {
     return rc;
   }
 
-  if (RC_FAILURE(rc = exec_internal())) {
+  if (RC_FAILURE(rc = save_internal())) {
     return rc;
   }
 
@@ -87,16 +74,16 @@ LVCS_RC Config::saveConfig() const {
   return RC_OK;
 }
 
-LVCS_RC Config::exec_internal() {
+LVCS_RC Config::save_internal() {
   LVCS_RC rc = RC_ERROR_MISSING_ARGUMENT;
   if (user_) {
     if (auto userName = user_->getName(); !userName.empty()) {
-      configJson_["user"]["name"] = userName; 
-      LOG_VERBOSE("Current user name: %s", userName.c_str()); 
+      configJson_["user"]["name"] = userName;
+      LOG_VERBOSE("Current user name: %s", userName.c_str());
       rc = RC_OK;
     }
     if (auto email = user_->getEmail(); !email.empty()) {
-      configJson_["user"]["email"] = email; 
+      configJson_["user"]["email"] = email;
       LOG_VERBOSE("Current user email: %s", email.c_str());
       rc = RC_OK;
     }

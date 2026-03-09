@@ -6,11 +6,14 @@
 namespace lvcs {
 
 LVCS_RC LVCSCommand::execute() {
-  if (!helpString_.empty()) {
-    std::cout << helpString_ << std::endl;
-    return RC_OK_SHOW_HELP;
+  if (!steps_) {
+    return RC_ERROR_MISSING_ARGUMENT;
   }
-  return RC_ERROR_MISSING_ARGUMENT;
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(rc = steps_->execute())) {
+    return rc;
+  }
+  return rc;
 }
 
 LVCS_RC LVCSCommand::parse(int argc, const char* argv[]) { return RC_OK; }

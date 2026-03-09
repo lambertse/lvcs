@@ -1,29 +1,39 @@
-#include <cxxopts/cxxopts.hpp>
-#include <iostream>
+#include "lvcs/command/ConfigCmd.h"
 
-#include "lvcs/Command.h"
+#include <cxxopts/cxxopts.hpp>
+#include <memory>
+
 #include "lvcs/Config.h"
 #include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
+#include "lvcs/Step.h"
 #include "lvcs/Types.h"
+#include "lvcs/User.h"
 
 namespace lvcs {
+
+class UserConfigStep : public Step {
+ public:
+  UserConfigStep(std::shared_ptr<Config> config, std::shared_ptr<User> user)
+      : config_(config), user_(user) {}
+  ~UserConfigStep() override = default;
+  LVCS_RC execute() override {
+    if (!config_ || !user_) {
+      return RC_ERROR_MISSING_ARGUMENT;
+    }
+    config_->setUser(user_);
+    return config_->save();
+  }
+  void setUser(const std::shared_ptr<User>& user) { user_ = user; }
+
+ private:
+  std::shared_ptr<Config> config_;
+  std::shared_ptr<User> user_;
+};
 
 ConfigCommand::~ConfigCommand() = default;
 
 ConfigCommand::ConfigCommand() = default;
-
-LVCS_RC ConfigCommand::execute() {
-  LVCS_RC rc = 0;
-  if (RC_SUCCESS(rc = LVCSCommand::execute())) {
-    return rc;
-  }
-
-  if (!config_) {
-    return RC_ERROR_MISSING_ARGUMENT;
-  }
-  return config_->exec();
-}
 
 LVCS_RC ConfigCommand::parse(int argc, const char* argv[]) {
   std::unique_ptr<cxxopts::Options> allocated(
@@ -44,27 +54,32 @@ LVCS_RC ConfigCommand::parse(int argc, const char* argv[]) {
   // clang-format on
   auto result = options.parse(argc, argv);
   if (result.count("help")) {
-    helpString_ = options.help();
+    steps_ = std::make_shared<ShowHelpStep>(options.help());
     return RC_OK_SHOW_HELP;
   }
 
   config_ = std::make_shared<lvcs::Config>();
+  StepSharedPtr lastStep = std::make_shared<Step>();
+  steps_ = lastStep;
   LVCS_RC rc = RC_ERROR_MISSING_ARGUMENT;
   {
-    std::string username = "", email = "";
+    std::shared_ptr<User> user = nullptr;
     if (result.count("user.name")) {
-      username = result["user.name"].as<std::string>();
+      if (!user) {
+        user = std::make_shared<User>();
+      }
+      user->setName(result["user.name"].as<std::string>());
     }
     if (result.count("user.email")) {
-      email = result["user.email"].as<std::string>();
+      if (!user) {
+        user = std::make_shared<User>();
+      }
+      user->setEmail(result["user.email"].as<std::string>());
     }
-    if (!username.empty()) {
+    if (user) {
+      auto userConfigStep = std::make_shared<UserConfigStep>(config_, user);
+      lastStep = lastStep->setNextStep(userConfigStep);
       rc = RC_OK;
-      config_->setUserName(username);
-    }
-    if (!email.empty()) {
-      rc = RC_OK;
-      config_->setUserEmail(email);
     }
   }
 

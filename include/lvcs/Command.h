@@ -2,6 +2,7 @@
 #include <memory>
 
 #include "lvcs/Types.h"
+#include "lvcs/Step.h"
 namespace lvcs {
 
 class ICommand {
@@ -19,7 +20,7 @@ class LVCSCommand : public ICommand {
   virtual LVCS_RC parse(int argc, const char* argv[]) override;
 
  protected:
-  std::string helpString_;
+  StepSharedPtr steps_;  
 };
 
 using ICommandPtr = std::shared_ptr<ICommand>;
@@ -32,18 +33,6 @@ class InitCommand : public LVCSCommand {
   virtual LVCS_RC parse(int argc, const char* arv[]) override;
 
  private:
-};
-
-class CloneCommand : public LVCSCommand {
- public:
-  CloneCommand();
-  ~CloneCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-  std::string url_;
-  std::string path_;
 };
 
 class StatusCommand : public LVCSCommand {
@@ -206,17 +195,4 @@ class CleanCommand : public LVCSCommand {
  private:
 };
 
-class ConfigCommand : public LVCSCommand {
- public:
-  ConfigCommand();
-  ~ConfigCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
-  enum class Mode { Local, Global };
-
- private:
-  Mode mode_;
-  std::shared_ptr<class Config> config_;
-};
 }  // namespace lvcs

@@ -7,6 +7,7 @@ namespace lvcs {
 class User {
  public:
   User(const std::string& name, const std::string& email);
+  User() = default;
   ~User() = default;
 
   LVCS_RC setName(const std::string& name);

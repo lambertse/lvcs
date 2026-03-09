@@ -11,15 +11,13 @@ class Config {
   Config();
   ~Config() = default;
 
-  LVCS_RC setUserName(const std::string& name);
-  LVCS_RC setUserEmail(const std::string& email);
-
-  LVCS_RC exec();
+  LVCS_RC setUser(const std::shared_ptr<class User>& user);
+  LVCS_RC save();
 
  private:
   LVCS_RC loadConfig();
   LVCS_RC saveConfig() const;
-  LVCS_RC exec_internal();
+  LVCS_RC save_internal();
 
  private:
   nlohmann::json configJson_;
