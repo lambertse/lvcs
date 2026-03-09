@@ -12,6 +12,9 @@ class User {
   LVCS_RC setName(const std::string& name);
   LVCS_RC setEmail(const std::string& email);
 
+  std::string getName() const { return name_; }
+  std::string getEmail() const { return email_; }
+
  private:
   std::string name_;
   std::string email_;

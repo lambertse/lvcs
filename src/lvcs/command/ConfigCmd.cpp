@@ -54,11 +54,9 @@ LVCS_RC ConfigCommand::parse(int argc, const char* argv[]) {
     std::string username = "", email = "";
     if (result.count("user.name")) {
       username = result["user.name"].as<std::string>();
-      LOG_VERBOSE("User name: %s", username.c_str());
     }
     if (result.count("user.email")) {
       email = result["user.email"].as<std::string>();
-      LOG_VERBOSE("User email: %s", email.c_str());
     }
     if (!username.empty()) {
       rc = RC_OK;

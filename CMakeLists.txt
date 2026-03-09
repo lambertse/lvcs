@@ -26,6 +26,7 @@ file(GLOB LVCS_SOURCE_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lvcs/utils/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lvcs/command/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lvcs/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/json11/*.cpp"
 )
 
 add_library(${PROJECT_LIB_NAME} 
@@ -33,6 +34,10 @@ add_library(${PROJECT_LIB_NAME}
 )
 target_include_directories(${PROJECT_LIB_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(${PROJECT_LIB_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty)
+# Init nlohmann json
+target_include_directories(${PROJECT_LIB_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/json/include)
+add_subdirectory(3rdparty/json)
+target_link_libraries(${PROJECT_LIB_NAME} PUBLIC nlohmann_json::nlohmann_json)
 
 add_executable(${PROJECT_NAME} 
   src/main.cpp
