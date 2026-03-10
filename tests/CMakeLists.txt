@@ -30,4 +30,5 @@ macro(add_lvcs_test test_name )
 endmacro()
 
 add_lvcs_test(test_sha256)
+add_lvcs_test(test_date)
 
