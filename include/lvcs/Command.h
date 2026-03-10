@@ -75,16 +75,6 @@ class CommitCommand : public LVCSCommand {
  private:
 };
 
-class LogCommand : public LVCSCommand {
- public:
-  LogCommand();
-  ~LogCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
 class DiffCommand : public LVCSCommand {
  public:
   DiffCommand();

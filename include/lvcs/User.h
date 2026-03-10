@@ -16,6 +16,8 @@ class User {
   std::string getName() const { return name_; }
   std::string getEmail() const { return email_; }
 
+  std::string toString() const { return name_ + " <" + email_ + ">"; }
+
  private:
   std::string name_;
   std::string email_;
