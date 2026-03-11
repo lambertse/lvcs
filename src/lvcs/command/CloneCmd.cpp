@@ -3,7 +3,7 @@
 #include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Step.h"
-#include "lvcs/command/CloneCommand.h"
+#include "lvcs/command/CloneCmd.h"
 
 namespace lvcs {
 

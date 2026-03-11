@@ -25,16 +25,6 @@ class LVCSCommand : public ICommand {
 
 using ICommandPtr = std::shared_ptr<ICommand>;
 
-class InitCommand : public LVCSCommand {
- public:
-  InitCommand();
-  ~InitCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
 class StatusCommand : public LVCSCommand {
  public:
   StatusCommand();

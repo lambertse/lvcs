@@ -21,6 +21,11 @@
 #define RC_ERROR_CONFIG_BEGIN                                 RC_ERROR_PARSER_END - 1
 #define RC_ERROR_CONFIG_LOAD_FAILED                           RC_ERROR_CONFIG_BEGIN
 #define RC_ERROR_CONFIG_SAVE_FAILED                           RC_ERROR_CONFIG_BEGIN - 1
-#define RC_ERROR_CONFIG_END                                   RC_ERROR_CONFIG_BEGIN - 1
+#define RC_ERROR_CONFIG_END                                   RC_ERROR_CONFIG_BEGIN - 10
+
+#define RE_ERROR_INIT_BEGIN                                   RC_ERROR_CONFIG_END - 1
+#define RC_ERROR_INIT_ALREADY_EXISTS                          RE_ERROR_INIT_BEGIN
+#define RC_ERROR_INIT_FAILED                                  RE_ERROR_INIT_BEGIN - 1
+#define RC_ERROR_INIT_END                                     RE_ERROR_INIT_BEGIN - 10
 
 // clang-format on

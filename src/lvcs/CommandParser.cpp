@@ -4,8 +4,10 @@
 
 #include "lvcs/Command.h"
 #include "lvcs/ReturnCode.h"
+#include "lvcs/command/CloneCmd.h"
 #include "lvcs/command/ConfigCmd.h"
-#include "lvcs/command/CloneCommand.h"
+#include "lvcs/command/InitCmd.h"
+#include "lvcs/command/RemoteCmd.h"
 #include "lvcs/command/LogCmd.h"
 
 namespace lvcs::command_parser {
@@ -69,6 +71,8 @@ ICommandPtr parseCommandType(const std::string& commandType) {
     return std::make_shared<CleanCommand>();
   } else if (commandType == "config") {
     return std::make_shared<ConfigCommand>();
+  } else if (commandType == "remote") {
+    return std::make_shared<RemoteCommand>();
   }
   return nullptr;
 }
