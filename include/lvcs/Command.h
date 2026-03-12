@@ -1,10 +1,11 @@
 #pragma once
 #include <memory>
 
-#include "lvcs/Types.h"
 #include "lvcs/Step.h"
+#include "lvcs/Types.h"
 namespace lvcs {
 
+using ICommandPtr = std::shared_ptr<class ICommand>;
 class ICommand {
  public:
   virtual ~ICommand() = default;
@@ -14,165 +15,12 @@ class ICommand {
 
 class LVCSCommand : public ICommand {
  public:
-  LVCSCommand() = default;
+  LVCSCommand();
   ~LVCSCommand() override = default;
   virtual LVCS_RC execute() override;
   virtual LVCS_RC parse(int argc, const char* argv[]) override;
 
  protected:
-  StepSharedPtr steps_;  
+  StepSharedPtr steps_;
 };
-
-using ICommandPtr = std::shared_ptr<ICommand>;
-
-class StatusCommand : public LVCSCommand {
- public:
-  StatusCommand();
-  ~StatusCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class AddCommand : public LVCSCommand {
- public:
-  AddCommand();
-  ~AddCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class ResetCommand : public LVCSCommand {
- public:
-  ResetCommand();
-  ~ResetCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class CommitCommand : public LVCSCommand {
- public:
-  CommitCommand();
-  ~CommitCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class DiffCommand : public LVCSCommand {
- public:
-  DiffCommand();
-  ~DiffCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class BranchCommand : public LVCSCommand {
- public:
-  BranchCommand();
-  ~BranchCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class CheckoutCommand : public LVCSCommand {
- public:
-  CheckoutCommand();
-  ~CheckoutCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class MergeCommand : public LVCSCommand {
- public:
-  MergeCommand();
-  ~MergeCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class RebaseCommand : public LVCSCommand {
- public:
-  RebaseCommand();
-  ~RebaseCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class CherryPickCommand : public LVCSCommand {
- public:
-  CherryPickCommand();
-  ~CherryPickCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class FetchCommand : public LVCSCommand {
- public:
-  FetchCommand();
-  ~FetchCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class PullCommand : public LVCSCommand {
- public:
-  PullCommand();
-  ~PullCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class PushCommand : public LVCSCommand {
- public:
-  PushCommand();
-  ~PushCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class StashCommand : public LVCSCommand {
- public:
-  StashCommand();
-  ~StashCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
-class CleanCommand : public LVCSCommand {
- public:
-  CleanCommand();
-  ~CleanCommand() override;
-  virtual LVCS_RC execute() override;
-  virtual LVCS_RC parse(int argc, const char* arv[]) override;
-
- private:
-};
-
 }  // namespace lvcs

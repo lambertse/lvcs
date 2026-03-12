@@ -8,7 +8,7 @@
 #include "lvcs/Step.h"
 #include "lvcs/Types.h"
 #include "lvcs/User.h"
-#include "lvcs/command/ConfigStep.h"
+#include "lvcs/step/UserConfigStep.h"
 
 namespace lvcs {
 
@@ -34,35 +34,41 @@ LVCS_RC ConfigCommand::parse(int argc, const char* argv[]) {
       ("user.email", "User email", cxxopts::value<std::string>());
   // clang-format on
   auto result = options.parse(argc, argv);
-  if (result.count("help")) {
-    steps_ = std::make_shared<ShowHelpStep>(options.help());
-    return RC_OK_SHOW_HELP;
-  }
-
-  auto lastStep = std::make_shared<ConfigStep>();
-  steps_ = lastStep;
 
   LVCS_RC rc = RC_ERROR_MISSING_ARGUMENT;
-  std::shared_ptr<User> user = nullptr;
-  {
-    if (result.count("user.name")) {
-      if (!user) {
-        user = std::make_shared<User>();
-      }
-      user->setName(result["user.name"].as<std::string>());
-    }
-    if (result.count("user.email")) {
-      if (!user) {
-        user = std::make_shared<User>();
-      }
-      user->setEmail(result["user.email"].as<std::string>());
-    }
-    if (user) {
-      lastStep->setUser(user);
+  std::shared_ptr<ShowHelpStep> showHelpStep = nullptr;
+  std::shared_ptr<UserConfigStep> userCfgStep = nullptr;
+  do {
+    if (result.count("help")) {
+      showHelpStep = std::make_shared<ShowHelpStep>(options.help());
       rc = RC_OK;
+      break;
     }
-  }
 
+    std::shared_ptr<User> user = nullptr;
+    {
+      if (result.count("user.name")) {
+        if (!user) {
+          user = std::make_shared<User>();
+        }
+        user->setName(result["user.name"].as<std::string>());
+      }
+      if (result.count("user.email")) {
+        if (!user) {
+          user = std::make_shared<User>();
+        }
+        user->setEmail(result["user.email"].as<std::string>());
+      }
+      if (user) {
+        userCfgStep = std::make_shared<UserConfigStep>();
+        userCfgStep->setUser(user);
+        rc = RC_OK;
+      }
+    }
+
+  } while (false);
+
+  steps_->setNextIf(showHelpStep)->setNextIf(userCfgStep);
   return rc;
 }
 

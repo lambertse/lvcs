@@ -25,6 +25,7 @@ file(GLOB LVCS_HEADER_FILES "${CMAKE_CURRENT_SOURCE_DIR}/include/git/*.h")
 file(GLOB LVCS_SOURCE_FILES 
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lvcs/utils/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lvcs/command/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/lvcs/step/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lvcs/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/json11/*.cpp"
 )

@@ -9,12 +9,23 @@
 namespace lvcs {
 
 Step::Step() = default;
+
 Step::~Step() = default;
-StepSharedPtr Step::getNextStep() const { return nextStep_; }
-StepSharedPtr Step::setNextStep(StepSharedPtr nextStep) {
+
+StepSharedPtr Step::getNext() const { return nextStep_; }
+
+StepSharedPtr Step::setNext(StepSharedPtr nextStep) {
   nextStep_ = nextStep;
   return nextStep_;
 }
+
+StepSharedPtr Step::setNextIf(StepSharedPtr nextStep) {
+  if (nextStep) {
+    nextStep_ = nextStep;
+  }
+  return shared_from_this();
+}
+
 LVCS_RC Step::execute() {
   if (nextStep_) {
     return nextStep_->execute();

@@ -1,4 +1,4 @@
-#include "lvcs/command/ConfigStep.h"
+#include "lvcs/Config.h"
 
 #include <fstream>
 
@@ -12,36 +12,14 @@
 
 namespace lvcs {
 
-ConfigStep::ConfigStep() {}
-
-LVCS_RC ConfigStep::setUser(const std::shared_ptr<User>& user) {
-  user_ = user;
-  return RC_OK;
+Config::Config() {
+  if (RC_FAILURE(loadConfig())) {
+    LOG_ERROR("Failed to load config, using default configuration");
+    configJson_ = nlohmann::json::object();
+  }
 }
 
-LVCS_RC ConfigStep::setRemote(const std::shared_ptr<Remote>& remote) {
-  remote_ = remote;
-  return RC_OK;
-}
-
-LVCS_RC ConfigStep::execute() {
-  LVCS_RC rc = 0;
-  if (RC_FAILURE(rc = loadConfig())) {
-    return rc;
-  }
-
-  if (RC_FAILURE(rc = save_internal())) {
-    return rc;
-  }
-
-  if (RC_FAILURE(rc = saveConfig())) {
-    return rc;
-  }
-
-  return rc;
-}
-
-LVCS_RC ConfigStep::loadConfig() {
+LVCS_RC Config::loadConfig() {
   if (!fs::exists(LVCS_PATH)) {
     return RC_ERROR_LVCS_FOLDER_NOT_EXISTS;
   }
@@ -65,11 +43,10 @@ LVCS_RC ConfigStep::loadConfig() {
     LOG_ERROR("Failed to parse config file: %s", err.c_str());
     return RC_ERROR_PARSER_INVALID_ARGUMENT;
   }
-
   return RC_OK;
 }
 
-LVCS_RC ConfigStep::saveConfig() const {
+LVCS_RC Config::writeConfig() const {
   std::ofstream configFile(LVCS_CONFIG_PATH);
   if (!configFile) {
     LOG_ERROR("Failed to open config file for writing at %s", LVCS_CONFIG_PATH);
@@ -80,7 +57,7 @@ LVCS_RC ConfigStep::saveConfig() const {
   return RC_OK;
 }
 
-LVCS_RC ConfigStep::save_internal() {
+LVCS_RC Config::updateConfig() {
   LVCS_RC rc = RC_ERROR_MISSING_ARGUMENT;
   if (user_) {
     if (auto userName = user_->getName(); !userName.empty()) {
@@ -96,16 +73,44 @@ LVCS_RC ConfigStep::save_internal() {
   }
 
   if (remote_) {
-    if (auto url = remote_->getUrl(); !url.empty()) {
-      configJson_["remote"]["url"] = url;
+    std::string remoteName = remote_->getName();
+    std::string url = remote_->getUrl();
+    if (url.empty()) {
+      configJson_["remote"].erase(remoteName);
+      LOG_VERBOSE("Remote %s removed", remoteName.c_str());
+    } else {
+      std::string fetch = remote_->getFetch();
+      configJson_["remote"][remoteName]["url"] = url;
       LOG_VERBOSE("Current remote url: %s", url.c_str());
-      rc = RC_OK;
-    }
-    if (auto fetch = remote_->getFetch(); !fetch.empty()) {
-      configJson_["remote"]["fetch"] = fetch;
+      configJson_["remote"][remoteName]["fetch"] = fetch;
       LOG_VERBOSE("Current remote fetch: %s", fetch.c_str());
-      rc = RC_OK;
     }
+    rc = RC_OK;
+  }
+  return rc;
+}
+
+LVCS_RC Config::setUser(const std::shared_ptr<User>& user) {
+  user_ = user;
+  return RC_OK;
+}
+
+LVCS_RC Config::setRemote(const std::shared_ptr<Remote>& remote) {
+  remote_ = remote;
+  return RC_OK;
+}
+
+nlohmann::json Config::getConfigJson() const { return configJson_; }
+
+LVCS_RC Config::save() {
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(rc = updateConfig())) {
+    LOG_ERROR("Failed to update config: %d", rc);
+    return rc;
+  }
+  if (RC_FAILURE(rc = writeConfig())) {
+    LOG_ERROR("Failed to write config: %d", rc);
+    return rc;
   }
   return rc;
 }

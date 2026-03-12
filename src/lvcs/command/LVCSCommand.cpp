@@ -5,6 +5,8 @@
 
 namespace lvcs {
 
+LVCSCommand::LVCSCommand() { steps_ = std::make_shared<Step>(); }
+
 LVCS_RC LVCSCommand::execute() {
   if (!steps_) {
     return RC_ERROR_MISSING_ARGUMENT;

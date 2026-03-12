@@ -5,13 +5,14 @@
 
 namespace lvcs {
 using StepSharedPtr = std::shared_ptr<class Step>;
-class Step {
+class Step : public std::enable_shared_from_this<Step> {
  public:
   Step();
   virtual ~Step();
   virtual LVCS_RC execute();
-  StepSharedPtr setNextStep(std::shared_ptr<Step> nextStep);
-  StepSharedPtr getNextStep() const;
+  StepSharedPtr setNext(std::shared_ptr<Step> nextStep);
+  StepSharedPtr setNextIf(std::shared_ptr<Step> nextStep);
+  StepSharedPtr getNext() const;
 
  private:
   StepSharedPtr nextStep_;

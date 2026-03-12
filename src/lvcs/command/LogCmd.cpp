@@ -10,17 +10,13 @@ namespace lvcs {
 
 class PrintLogStep : public Step {
  public:
-  enum class LogFormat { DECORATE, GRAPH, ONELINE };
-
-  PrintLogStep(int logSize, LogFormat logFormat = LogFormat::DECORATE)
-      : logFormat_(logFormat), logSize_(logSize) {};
+  PrintLogStep(int logSize) : logSize_(logSize) {};
   LVCS_RC execute() override {
     LVCS_RC rc = RC_OK;
     return rc;
   }
 
  private:
-  LogFormat logFormat_;
   int logSize_;
 };
 
@@ -40,21 +36,25 @@ LVCS_RC LogCommand::parse(int argc, const char* argv[]) {
       .show_positional_help()
       .add_options()
       ("h,help", "Print help")
-      ("size", "Number of commits to show", cxxopts::value<int>()->default_value("10"))
-      ("oneline", "Show one line per commit", cxxopts::value<bool>()->default_value("false"))
-      ("graph", "Show graph of commits", cxxopts::value<bool>()->default_value("false"))
-      ("decorate", "Show ref names of commits", cxxopts::value<bool>()->default_value("false"));
+      ("size", "Number of commits to show", cxxopts::value<int>()->default_value("10"));
   // clang-format on
   auto result = options.parse(argc, argv);
-  if (result.count("help")) {
-    steps_ = std::make_shared<ShowHelpStep>(options.help());
-    return RC_OK_SHOW_HELP;
-  }
 
-  StepSharedPtr lastStep = std::make_shared<Step>();
-  steps_ = lastStep;
+  std::shared_ptr<ShowHelpStep> showHelpStep = nullptr;
+  std::shared_ptr<PrintLogStep> printLogStep = nullptr;
+  LVCS_RC rc = RC_OK;
+  do {
+    if (result.count("help")) {
+      showHelpStep = std::make_shared<ShowHelpStep>(options.help());
+      rc = RC_OK;
+      break;
+    }
 
-  LVCS_RC rc = RC_ERROR_MISSING_ARGUMENT;
+    int logSize = result["size"].as<int>();
+    printLogStep = std::make_shared<PrintLogStep>(logSize);
+  } while (false);
+  steps_->setNextIf(showHelpStep)->setNextIf(printLogStep);
+  return rc;
 }
 
 }  // namespace lvcs

@@ -1,27 +1,30 @@
 #pragma once
-
 #include <memory>
 #include <nlohmann/json.hpp>
+#include <string>
 
 #include "lvcs/Types.h"
-#include "lvcs/Step.h"
+
 namespace lvcs {
 
 class User;
 class Remote;
-class ConfigStep : public Step {
+
+class Config {
  public:
-  ConfigStep();
-  ~ConfigStep() = default;
-  LVCS_RC execute() override;
+  Config();
+  ~Config() = default;
+
+  nlohmann::json getConfigJson() const;
 
   LVCS_RC setUser(const std::shared_ptr<User>& user);
   LVCS_RC setRemote(const std::shared_ptr<Remote>& remote);
+  LVCS_RC save();
 
  private:
   LVCS_RC loadConfig();
-  LVCS_RC saveConfig() const;
-  LVCS_RC save_internal();
+  LVCS_RC writeConfig() const;
+  LVCS_RC updateConfig();
 
  private:
   nlohmann::json configJson_;
