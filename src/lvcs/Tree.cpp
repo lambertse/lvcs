@@ -4,8 +4,11 @@
 #include <stdexcept>
 #include <string>
 
+#include "lvcs/Index.h"
+#include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Types.h"
+#include "lvcs/utils/StringUtil.h"
 
 namespace lvcs {
 namespace {
@@ -146,8 +149,63 @@ LVCS_RC Tree::deserialize(const Bytes& data, Tree& outTree) {
   }
 }
 
-namespace {
+// Tree creation from index: create a tree object from the current index state
+// and return its hash.
+LVCS_RC Tree::createFromIndex(std::string& treeHash) const {
+  Indexes index;
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(rc = Index::loadIndex(index))) {
+    return RC_ERROR_INDEX_LOAD_FAILED;
+  }
+  if (index.empty()) {
+    Tree emptyTree;
+    return saveObject(emptyTree, treeHash);
+  }
 
+  Node root;
+  // Build nodes
+  for (const auto& [filename, blobHash] : index) {
+    std::vector<std::string> parts = StringUtil::split(filename, '/');
+    Node* currentNode = &root;
+    for (size_t i = 0; i < parts.size() - 1; i++) {
+      currentNode = &currentNode->dirs[parts[i]];
+    }
+    currentNode->files[parts.back()] = blobHash;
+  }
+
+  std::function<LVCS_RC(const Node&, std::string&)> buildTree =
+      [&](const Node& node, std::string& outHash) -> LVCS_RC {
+    Tree tree;
+    // files
+    for (const auto& [filename, blobHash] : node.files) {
+      TreeEntry entry{TreeEntry::Mode::FILE, filename, blobHash};
+      if (LVCS_RC rc; RC_FAILURE(rc = tree.addEntry(entry))) {
+        LOG_ERROR("Failed to add tree entry for file %s: %d", filename.c_str(),
+                  rc);
+      }
+    }
+    // dirs
+    for (const auto& [dirname, subtree] : node.dirs) {
+      std::string subtreeHash;
+      if (LVCS_RC rc; RC_FAILURE(rc = buildTree(subtree, subtreeHash))) {
+        LOG_ERROR("Failed to build subtree for directory %s: %d",
+                  dirname.c_str(), rc);
+        return rc;
+      }
+      TreeEntry entry{TreeEntry::Mode::DIRECTORY, dirname, subtreeHash};
+      if (LVCS_RC rc; RC_FAILURE(rc = tree.addEntry(entry))) {
+        LOG_ERROR("Failed to add tree entry for directory %s: %d",
+                  dirname.c_str(), rc);
+        return rc;
+      }
+    };
+    return saveObject(tree, outHash);
+  };
+
+  return buildTree(root, treeHash);
+}
+
+namespace {
 Bytes hexToBytes(const std::string& hex) {
   if (hex.size() % 2 != 0) throw std::runtime_error("Invalid hex length");
   Bytes out;

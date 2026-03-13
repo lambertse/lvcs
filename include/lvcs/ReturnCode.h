@@ -12,6 +12,8 @@
 #define RC_ERROR_MISSING_ARGUMENT                             RC_ERROR_COMMON_BEGIN - 2 
 #define RC_ERROR_NOT_A_DIRECTORY                              RC_ERROR_COMMON_BEGIN - 3
 #define RC_ERROR_FILE_NOT_EXIST                               RC_ERROR_COMMON_BEGIN - 4
+#define RC_ERROR_COMPRESS                                     RC_ERROR_COMMON_BEGIN - 5 
+#define RC_ERROR_DECOMPRESS                                   RC_ERROR_COMMON_BEGIN - 6
 
 #define RC_ERROR_UNKNOWN                                      RC_ERROR_COMMON_BEGIN - 99
 #define RC_ERROR_COMMON_END                                   RC_ERROR_COMMON_BEGIN - 100
@@ -38,6 +40,8 @@
 #define RC_ERROR_REPOSIOTORY_ADD_FILE_FAILED                  RC_ERROR_REPOSIOTORY_BEGIN - 4
 #define RC_ERROR_TREE_INVALID_NAME                            RC_ERROR_REPOSIOTORY_BEGIN - 5
 #define RC_ERROR_TREE_INVALID_HASH                            RC_ERROR_REPOSIOTORY_BEGIN - 6
+#define RC_ERROR_INDEX_LOAD_FAILED                            RC_ERROR_REPOSIOTORY_BEGIN - 7
+#define RC_ERROR_OBJECT_DESERIALIZE_FAILED                    RC_ERROR_REPOSIOTORY_BEGIN - 8
 #define RC_ERROR_REPOSIOTORY_END                              RC_ERROR_REPOSIOTORY_BEGIN - 100
 
 #define RC_ERROR_FILE_BEGIN                                   RC_ERROR_REPOSIOTORY_END - 1

@@ -1,6 +1,7 @@
 #pragma once
 
-#include <string>     // <-- needed
+#include <map>
+#include <string>
 #include <vector>
 
 #include "lvcs/LVCSObject.h"
@@ -19,6 +20,11 @@ struct TreeEntry {
   std::string objHash;  // hex string (40 hex chars for SHA-1)
 };
 
+struct Node {
+  std::map<std::string, std::string> files;  // filename -> blob hash
+  std::map<std::string, Node> dirs;          // dirname -> subtree
+};
+
 class Tree : public LVCSObject {
  public:
   Tree();
@@ -29,9 +35,12 @@ class Tree : public LVCSObject {
   Bytes serialize() const;
   static LVCS_RC deserialize(const Bytes& data, Tree& outTree);
 
+  // Tree creation from index
+  LVCS_RC createFromIndex(std::string& treeHash) const;
+
  private:
-  static constexpr std::size_t kHashRawLen = 20;   // bytes
-  static constexpr std::size_t kHashHexLen = 40;   // hex chars
+  static constexpr std::size_t kHashRawLen = 20;  // bytes
+  static constexpr std::size_t kHashHexLen = 40;  // hex chars
 
   // helpers
   static bool isValidHex40(const std::string& s);

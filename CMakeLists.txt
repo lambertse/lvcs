@@ -40,6 +40,11 @@ target_include_directories(${PROJECT_LIB_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR
 add_subdirectory(3rdparty/json)
 target_link_libraries(${PROJECT_LIB_NAME} PUBLIC nlohmann_json::nlohmann_json)
 
+
+# Find zlib and link
+find_package(ZLIB REQUIRED)
+target_link_libraries(${PROJECT_LIB_NAME} PUBLIC ZLIB::ZLIB)
+
 add_executable(${PROJECT_NAME} 
   src/main.cpp
 )

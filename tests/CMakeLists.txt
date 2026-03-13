@@ -33,4 +33,6 @@ add_lvcs_test(test_sha256)
 add_lvcs_test(test_date)
 add_lvcs_test(test_commit)
 add_lvcs_test(test_tree)
+add_lvcs_test(test_zlib)
+add_lvcs_test(test_sha1)
 
