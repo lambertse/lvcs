@@ -31,4 +31,6 @@ endmacro()
 
 add_lvcs_test(test_sha256)
 add_lvcs_test(test_date)
+add_lvcs_test(test_commit)
+add_lvcs_test(test_tree)
 

@@ -1,6 +1,5 @@
 #include "lvcs/Date.h"
 
-#include <cmath>
 #include <ctime>
 #include <iomanip>
 #include <locale>

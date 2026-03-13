@@ -6,7 +6,7 @@
 #include "lvcs/Define.h"
 #include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
-#include "lvcs/utils/FileSystem.h"
+#include "lvcs/FileSystem.h"
 
 namespace lvcs {
 InitStep::InitStep(const std::string& branchName) : branchName_(branchName) {}
@@ -21,7 +21,7 @@ LVCS_RC InitStep::execute() {
   if (RC_FAILURE(rc = createDirectories())) {
     return rc;
   }
-  if (RC_FAILURE(rc = createConfigFile())) {
+  if (RC_FAILURE(rc = createFile())) {
     return rc;
   }
 
@@ -46,7 +46,7 @@ LVCS_RC InitStep::createDirectories() {
   return RC_OK;
 }
 
-LVCS_RC InitStep::createConfigFile() {
+LVCS_RC InitStep::createFile() {
   std::ofstream configFile(LVCS_CONFIG_PATH);
   if (!configFile) {
     LOG_ERROR("Failed to create config file at %s", LVCS_CONFIG_PATH);
@@ -54,6 +54,23 @@ LVCS_RC InitStep::createConfigFile() {
   }
   configFile << "{}";
   configFile.close();
+
+  std::ofstream headFile(LVCS_HEAD_PATH);
+  if (!headFile) {
+    LOG_ERROR("Failed to create HEAD file at %s", LVCS_HEAD_PATH);
+    return RC_ERROR_INIT_FAILED;
+  }
+  headFile << "ref: refs/heads/" << branchName_;
+  headFile.close();
+
+  std::ofstream indexFile(LVCS_INDEX_PATH);
+  if (!indexFile) {
+    LOG_ERROR("Failed to create index file at %s", LVCS_INDEX_PATH);
+    return RC_ERROR_INIT_FAILED;
+  }
+  indexFile << "{}";
+  indexFile.close();
+
   return RC_OK;
 }
 

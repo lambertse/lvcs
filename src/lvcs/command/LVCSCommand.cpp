@@ -1,5 +1,3 @@
-#include <iostream>
-
 #include "lvcs/Command.h"
 #include "lvcs/ReturnCode.h"
 

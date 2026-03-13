@@ -8,7 +8,7 @@
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Types.h"
 #include "lvcs/User.h"
-#include "lvcs/utils/FileSystem.h"
+#include "lvcs/FileSystem.h"
 
 namespace lvcs {
 
@@ -28,7 +28,7 @@ LVCS_RC Config::loadConfig() {
     std::ofstream configFile(LVCS_CONFIG_PATH);
     if (!configFile) {
       LOG_ERROR("Failed to create config file at %s", LVCS_CONFIG_PATH);
-      return RC_UNKNOWN_ERROR;
+      return RC_ERROR_UNKNOWN;
     }
     configFile << "{}";
     configFile.close();
@@ -50,7 +50,7 @@ LVCS_RC Config::writeConfig() const {
   std::ofstream configFile(LVCS_CONFIG_PATH);
   if (!configFile) {
     LOG_ERROR("Failed to open config file for writing at %s", LVCS_CONFIG_PATH);
-    return RC_UNKNOWN_ERROR;
+    return RC_ERROR_UNKNOWN;
   }
   configFile << configJson_.dump();
   configFile.close();

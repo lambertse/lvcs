@@ -10,8 +10,10 @@
 #define RC_ERROR_COMMON_BEGIN                                 -1
 #define RC_ERROR_LVCS_FOLDER_NOT_EXISTS                       RC_ERROR_COMMON_BEGIN - 1
 #define RC_ERROR_MISSING_ARGUMENT                             RC_ERROR_COMMON_BEGIN - 2 
+#define RC_ERROR_NOT_A_DIRECTORY                              RC_ERROR_COMMON_BEGIN - 3
+#define RC_ERROR_FILE_NOT_EXIST                               RC_ERROR_COMMON_BEGIN - 4
 
-#define RC_UNKNOWN_ERROR                                      RC_ERROR_COMMON_BEGIN - 99
+#define RC_ERROR_UNKNOWN                                      RC_ERROR_COMMON_BEGIN - 99
 #define RC_ERROR_COMMON_END                                   RC_ERROR_COMMON_BEGIN - 100
 
 #define RC_ERROR_PARSER_BEGIN                                 RC_ERROR_COMMON_END - 1
@@ -28,4 +30,18 @@
 #define RC_ERROR_INIT_FAILED                                  RE_ERROR_INIT_BEGIN - 1
 #define RC_ERROR_INIT_END                                     RE_ERROR_INIT_BEGIN - 10
 
+#define RC_ERROR_REPOSIOTORY_BEGIN                            RC_ERROR_INIT_END - 1
+#define RC_ERROR_REPOSIOTORY_ALREADY_EXISTS                   RC_ERROR_REPOSIOTORY_BEGIN
+#define RC_ERROR_REPOSIOTORY_CREATE_FAILED                    RC_ERROR_REPOSIOTORY_BEGIN - 1
+#define RC_ERROR_REPOSIOTORY_OBJECT_NOT_FOUND                 RC_ERROR_REPOSIOTORY_BEGIN - 2
+#define RC_ERROR_TREE_DESERIALIZE_FAILED                      RC_ERROR_REPOSIOTORY_BEGIN - 3
+#define RC_ERROR_REPOSIOTORY_ADD_FILE_FAILED                  RC_ERROR_REPOSIOTORY_BEGIN - 4
+#define RC_ERROR_TREE_INVALID_NAME                            RC_ERROR_REPOSIOTORY_BEGIN - 5
+#define RC_ERROR_TREE_INVALID_HASH                            RC_ERROR_REPOSIOTORY_BEGIN - 6
+#define RC_ERROR_REPOSIOTORY_END                              RC_ERROR_REPOSIOTORY_BEGIN - 100
+
+#define RC_ERROR_FILE_BEGIN                                   RC_ERROR_REPOSIOTORY_END - 1
+#define RC_ERROR_FILE_WRITE_FAILED                            RC_ERROR_FILE_BEGIN
+#define RC_ERROR_FILE_READ_FAILED                             RC_ERROR_FILE_BEGIN - 1
+#define RC_ERROR_FILE_END                                     RC_ERROR_FILE_BEGIN - 30
 // clang-format on

@@ -1,38 +1,44 @@
 #pragma once
 
+#include <ctime>
 #include <memory>
+#include <vector>
 
+#include "lvcs/LVCSObject.h"
 #include "lvcs/Types.h"
 namespace lvcs {
 
 class User;
-class Commit {
+class Commit : public LVCSObject {
  public:
-  Commit(std::shared_ptr<User> user, const std::string& title,
-         const std::string& description);
+  Commit(std::shared_ptr<User> author, std::shared_ptr<User> committer,
+         const std::string& title, const std::string& message,
+         const Bytes& treeHash, const std::vector<Bytes>& parentHashes,
+         time_t timeStamp = 0);
   ~Commit() = default;
 
-  void setAuthor(std::shared_ptr<User> user);
+  static Commit fromContent(const Bytes& content);
+  // Getter:
+ public:
   std::shared_ptr<User> getAuthor() const;
-
-  void setTitle(const std::string& title);
+  std::shared_ptr<User> getCommitter() const;
   std::string getTitle() const;
+  std::string getMessage() const;
+  Bytes getTreeHash() const;
+  std::vector<Bytes> getParentHashes() const;
+  time_t getTimeStamp() const;
 
-  void setDescription(const std::string& description);
-  std::string getDescription() const;
-
-  void setHash(const Bytes& hash);
-  Bytes getHash() const; 
-
-  static Commit createCommit(std::shared_ptr<User> user,
-                             const std::string& title,
-                             const std::string& description);
+  /*  private: */
+  Bytes serializeCommit() const;
 
  private:
-  std::shared_ptr<class User> author_;
+  std::shared_ptr<User> author_;
+  std::shared_ptr<User> committer_;
   std::string title_;
-  std::string description_;
-  Bytes hash_;
+  std::string message_;
+  Bytes treeHash_;
+  std::vector<Bytes> parentHashes_;
+  time_t timeStamp_;
 };
 
 }  // namespace lvcs

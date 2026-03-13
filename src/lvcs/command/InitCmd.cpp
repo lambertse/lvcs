@@ -2,13 +2,11 @@
 
 #include <cxxopts/cxxopts.hpp>
 
-#include "lvcs/Define.h"
-#include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Step.h"
 #include "lvcs/Types.h"
 #include "lvcs/step/InitStep.h"
-#include "lvcs/utils/FileSystem.h"
+#include "lvcs/FileSystem.h"
 
 namespace lvcs {
 

@@ -9,7 +9,6 @@
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Step.h"
 #include "lvcs/Types.h"
-#include "lvcs/User.h"
 #include "lvcs/step/RemoteConfigStep.h"
 
 namespace lvcs {

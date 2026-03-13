@@ -3,7 +3,6 @@
 #include <cxxopts/cxxopts.hpp>
 #include <memory>
 
-#include "lvcs/Command.h"
 #include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Step.h"

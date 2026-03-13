@@ -1,6 +1,6 @@
 #include "lvcs/step/UserConfigStep.h"
 #include "lvcs/Types.h"
-#include "lvcs/utils/FileSystem.h"
+#include "lvcs/FileSystem.h"
 #include "lvcs/User.h"
 #include <memory>
 #include "lvcs/Config.h"

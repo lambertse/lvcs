@@ -1,10 +1,10 @@
-# Build Own lvcs
+# Build Own LVCS - Lambertse Version Control System
 
 
-# lvcs Commands – Checklist
+## lvcs Commands – Checklist
 
-## Getting Started & Configuration
-- [] `lvcs init`
+### Getting Started & Configuration
+- [ ] `lvcs init`
   - [ ] `--initial-branch <name>`
   - [ ] `--bare`
 - [ ] `lvcs clone <url>`
@@ -13,11 +13,11 @@
 - [ ] `lvcs config`
   - [ ] `--global`
   - [ ] `--local`
-  - [ ] `--user-name "<name>"`
-  - [ ] `--user-email "<email>"`
-  - [ ] `--list`
+  - [x] `--user-name "<name>"`
+  - [x] `--user-email "<email>"`
+  - [x] `--list`
 
-## Staging & Snapshots
+### Staging & Snapshots
 - [ ] `lvcs status`
 - [ ] `lvcs add`
   - [ ] `<pathspec>`
@@ -26,7 +26,7 @@
   - [ ] `--hard <commit>`
   - [ ] `<pathspec>`
 
-## Committing
+### Committing
 - [ ] `lvcs commit`
   - [ ] `-m "<message>"`
   - [ ] `-a`
@@ -35,15 +35,15 @@
   - [ ] `--fixup=<commit>`
   - [ ] `--squash=<commit>`
 
-## Inspecting History
+### Inspecting History
 - [ ] `lvcs log`
 - [ ] `lvcs diff`
   - [ ] `<commit1> <commit2>`
   - [ ] `<pathspec>`
 
-## Branching & Tags
+### Branching & Tags
 - [ ] `lvcs branch`
-  - [ ] list
+  - [ ] `list`
   - [ ] `-d <name>`
   - [ ] `-D <name>`
 - [ ] `lvcs checkout`
@@ -51,7 +51,7 @@
   - [ ] `-b <branch>`
   - [ ] `<commit> -- <path>`
 
-## Merge & Rebase
+### Merge & Rebase
 - [ ] `lvcs merge <branch>`
   - [ ] `--no-ff`
   - [ ] `--ff-only`
@@ -68,11 +68,11 @@
   - [ ] `--continue`
   - [ ] `--abort`
 
-## Remotes
-- [ ] `lvcs remote`
-  - [ ] list
-  - [ ] `--add <name> <url>`
-  - [ ] `--remove <name>`
+### Remotes
+- [x] `lvcs remote`
+  - [x] `list` 
+  - [x] `--add <name> <url>`
+  - [x] `--remove <name>`
 - [ ] `lvcs fetch`
   - [ ] `<remote> <branch>`
   - [ ] `--all`
@@ -85,7 +85,7 @@
   - [ ] `-u <remote> <branch>`
   - [ ] `--force`
 
-## Worktree, Stash, Clean
+### Worktree, Stash, Clean
 - [ ] `lvcs stash`
   - [ ] `list`
   - [ ] `apply <stash>`

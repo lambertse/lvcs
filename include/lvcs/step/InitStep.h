@@ -10,7 +10,7 @@ class InitStep : public Step {
   LVCS_RC execute() override ;
 private:
   LVCS_RC createDirectories();
-  LVCS_RC createConfigFile();
+  LVCS_RC createFile();
 
  private:
   std::string branchName_;
