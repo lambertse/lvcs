@@ -11,6 +11,7 @@ class Date {
   ~Date() = default;
 
   static Date now();
+  static Date fromTimeT(std::time_t t);
   static Date fromString(const std::string& dateStr);
   std::string toString() const;
 

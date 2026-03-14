@@ -4,11 +4,13 @@
 
 #include "lvcs/Command.h"
 #include "lvcs/ReturnCode.h"
+#include "lvcs/command/AddCmd.h"
 #include "lvcs/command/CloneCmd.h"
 #include "lvcs/command/ConfigCmd.h"
 #include "lvcs/command/InitCmd.h"
 #include "lvcs/command/LogCmd.h"
 #include "lvcs/command/RemoteCmd.h"
+#include "lvcs/command/StatusCmd.h"
 
 namespace lvcs::command_parser {
 // --- Internal helper functions ---
@@ -44,6 +46,10 @@ ICommandPtr parseCommandType(const char* commandType) {
     return std::make_shared<ConfigCommand>();
   } else if (strcmp(commandType, "remote") == 0) {
     return std::make_shared<RemoteCommand>();
+  } else if (strcmp(commandType, "status") == 0) {
+    return std::make_shared<StatusCommand>();
+  } else if (strcmp(commandType, "add") == 0) {
+    return std::make_shared<AddCommand>();
   }
   return nullptr;
 }

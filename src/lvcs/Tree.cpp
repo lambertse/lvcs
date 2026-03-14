@@ -21,7 +21,7 @@ Tree::Tree() : LVCSObject(LVCSObjectType::TREE, {}) {}
 
 Tree::Tree(const std::vector<TreeEntry>& entries)
     : LVCSObject(LVCSObjectType::TREE, {}), entries_(entries) {
-  content_ = serialize();
+  content_ = serializeEntries();
 }
 
 bool Tree::isValidHex40(const std::string& s) {
@@ -48,11 +48,13 @@ LVCS_RC Tree::addEntry(const TreeEntry& entry) {
   }
 
   entries_.push_back(entry);
-  content_ = serialize();
+  content_ = serializeEntries();
   return RC_OK;
 }
 
-Bytes Tree::serialize() const {
+std::vector<TreeEntry> Tree::getEntries() const { return entries_; }
+
+Bytes Tree::serializeEntries() const {
   std::vector<TreeEntry> sortedEntries = entries_;
   std::sort(sortedEntries.begin(), sortedEntries.end(),
             [](const TreeEntry& a, const TreeEntry& b) {
@@ -81,7 +83,7 @@ Bytes Tree::serialize() const {
   return data;
 }
 
-LVCS_RC Tree::deserialize(const Bytes& data, Tree& outTree) {
+LVCS_RC Tree::fromContent(const Bytes& data, Tree& outTree) {
   outTree.entries_.clear();
 
   std::size_t i = 0;
@@ -151,7 +153,7 @@ LVCS_RC Tree::deserialize(const Bytes& data, Tree& outTree) {
 
 // Tree creation from index: create a tree object from the current index state
 // and return its hash.
-LVCS_RC Tree::createFromIndex(std::string& treeHash) const {
+LVCS_RC Tree::createTreeFromIndex(std::string& treeHash) const {
   Indexes index;
   LVCS_RC rc = RC_OK;
   if (RC_FAILURE(rc = Index::loadIndex(index))) {

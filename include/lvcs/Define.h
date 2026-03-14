@@ -10,4 +10,5 @@
 #define LVCS_OBJECTS_PATH                         ".lvcs/objects"
 #define LVCS_REFS_PATH                            ".lvcs/refs"
 #define LVCS_HEADS_PATH                           ".lvcs/refs/heads"
+#define LVCS_IGNORE_PATH                          ".lvcsignore"
 // clang-format on

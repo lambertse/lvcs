@@ -24,3 +24,12 @@
 
 #define LOG_WARN(fmt, ...) \
   printf(COLOR_WARN "[WARN] " COLOR_RESET fmt "\n", ##__VA_ARGS__)
+
+#define LOG_RED(fmt, ...) \
+  printf(COLOR_ERROR fmt COLOR_RESET "\n", ##__VA_ARGS__)
+
+#define LOG_GREEN(fmt, ...) \
+  printf(COLOR_INFO fmt COLOR_RESET "\n", ##__VA_ARGS__)
+
+#define LOG_YELLOW(fmt, ...) \
+  printf(COLOR_WARN fmt COLOR_RESET "\n", ##__VA_ARGS__)

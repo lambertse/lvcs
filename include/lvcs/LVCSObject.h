@@ -16,20 +16,21 @@ class LVCSObject {
   virtual ~LVCSObject() = default;
 
   LVCSObjectType type() const;
-
   Bytes hash() const;
-  Bytes serialize() const;
+  Bytes content() const;
 
   static LVCS_RC saveObject(const LVCSObject& object, Bytes& outHash);
   static LVCS_RC loadObject(const Bytes& hash, LVCSObject& outObject);
-  static LVCSObject deserialize(const Bytes& data);
 
-private:
+ private:
   Bytes rawBuffer() const;
   std::string typeStr() const;
 
+  static Bytes serialize(LVCSObject object);
+  static LVCSObject deserialize(const Bytes& data);
+
  protected:
   LVCSObjectType type_ = LVCSObjectType::UNKNOWN;
-  std::string content_;
+  Bytes content_;
 };
 }  // namespace lvcs

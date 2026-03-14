@@ -6,6 +6,7 @@
 
 #include "lvcs/LVCSObject.h"
 #include "lvcs/Types.h"
+#include "lvcs/Blob.h"
 
 namespace lvcs {
 
@@ -21,7 +22,7 @@ struct TreeEntry {
 };
 
 struct Node {
-  std::map<std::string, std::string> files;  // filename -> blob hash
+  FileBlobMap files;  // filename -> blob hash
   std::map<std::string, Node> dirs;          // dirname -> subtree
 };
 
@@ -31,12 +32,14 @@ class Tree : public LVCSObject {
   explicit Tree(const std::vector<TreeEntry>& entries);
   ~Tree() override = default;
 
-  LVCS_RC addEntry(const TreeEntry& entry);
-  Bytes serialize() const;
-  static LVCS_RC deserialize(const Bytes& data, Tree& outTree);
+  std::vector<TreeEntry> getEntries() const;
+  LVCS_RC createTreeFromIndex(std::string& treeHash) const;
 
-  // Tree creation from index
-  LVCS_RC createFromIndex(std::string& treeHash) const;
+  static LVCS_RC fromContent(const Bytes& content, Tree& outTree);
+
+ private:
+  LVCS_RC addEntry(const TreeEntry& entry);
+  Bytes serializeEntries() const;
 
  private:
   static constexpr std::size_t kHashRawLen = 20;  // bytes

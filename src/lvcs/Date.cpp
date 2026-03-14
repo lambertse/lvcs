@@ -61,7 +61,10 @@ Date::Date(const std::string& day, const std::string& month,
 
 Date Date::now() {
   const std::time_t t = std::time(nullptr);
+  return fromTimeT(t);
+}
 
+Date Date::fromTimeT(std::time_t t) {
 #if defined(_WIN32)
   std::tm lt{};
   localtime_s(&lt, &t);

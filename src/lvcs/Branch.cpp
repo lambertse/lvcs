@@ -9,9 +9,7 @@ namespace lvcs {
 static const fs::path sHeadFile = PathDefinition::getInstance().headFile();
 static const fs::path sHeadsDir = PathDefinition::getInstance().headsDir();
 
-Branch::Branch() {}
-
-std::string Branch::getCurrentBranch() const {
+std::string Branch::getCurrentBranch() {
   if (!fs::exists(sHeadFile)) return "master";
   std::string s;
   FileUtils::readTextFromFile(sHeadFile, s);
@@ -24,7 +22,7 @@ std::string Branch::getCurrentBranch() const {
   return "HEAD";
 }
 
-std::string Branch::getBranchCommit(const std::string& branchName) const {
+std::string Branch::getBranchCommit(const std::string& branchName) {
   fs::path branchFile = sHeadsDir / branchName;
   if (fs::exists(branchFile)) {
     std::string s;

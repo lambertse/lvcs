@@ -38,11 +38,13 @@ Bytes LVCSObject::hash() const {
   return sha1.get();
 }
 
-Bytes LVCSObject::serialize() const {
+Bytes LVCSObject::serialize(LVCSObject object) {
   Bytes outData;
-  Zlib::compress(rawBuffer(), outData);
+  Zlib::compress(object.rawBuffer(), outData);
   return outData;
 }
+
+Bytes LVCSObject::content() const { return content_; }
 
 LVCSObject LVCSObject::deserialize(const Bytes& data) {
   Bytes decompressed;
@@ -87,7 +89,7 @@ LVCS_RC LVCSObject::saveObject(const LVCSObject& object, Bytes& outHash) {
   fs::path objPath = objDir / objectHash.substr(2);
   if (!fs::exists(objPath)) {
     fs::create_directories(objDir);
-    auto data = object.serialize();
+    auto data = LVCSObject::serialize(object);
     rc = FileUtils::writeTextToFile(objPath, data);
   }
   outHash = objectHash;

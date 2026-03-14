@@ -14,10 +14,6 @@ namespace lvcs {
 const static fs::path sLVCSDir = PathDefinition::getInstance().LVCSDir();
 const static fs::path sCWD = PathDefinition::getInstance().workingDir();
 
-namespace {
-bool isLVCSInternalPath(const fs::path& path);
-}
-
 Add::Add() {}
 
 LVCS_RC Add::addFile(const std::string& relPath) {
@@ -61,7 +57,7 @@ LVCS_RC Add::addDir(const std::string& relPath) {
     if (!fs::is_regular_file(entry.path())) continue;
 
     auto relFilePath = fs::relative(entry.path(), sCWD).string();
-    if (isLVCSInternalPath(relFilePath)) {
+    if (FileUtils::pathContainsDotLVCS(relFilePath)) {
       LOG_VERBOSE("Skipping internal file %s", relFilePath.c_str());
       continue;
     }
@@ -104,10 +100,4 @@ LVCS_RC Add::addPath(const std::string& relPath) {
   }
 }
 
-namespace {
-bool isLVCSInternalPath(const fs::path& path) {
-  static int prefixLen = std::string(LVCS_PATH).length();
-  return path.string().substr(0, prefixLen) == LVCS_PATH;
-}
-}  // namespace
 }  // namespace lvcs

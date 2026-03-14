@@ -1,0 +1,6 @@
+.git
+.cache
+.lvcs
+build
+3rdparty
+.DS_Store

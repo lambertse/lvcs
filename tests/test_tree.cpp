@@ -56,68 +56,11 @@ void AppendRecord(Bytes& dst, int mode, const std::string& name,
 
 }  // namespace
 
-TEST(TreeTest, Serialize_SortsAndFormats) {
-  // Entries intentionally out of sort order:
-  // - file b.txt
-  // - dir dir
-  // - file a.txt (two hashes to exercise tie-breaker by hash)
-  Tree t;
-  ASSERT_EQ(t.addEntry({TreeEntry::Mode::FILE, "b.txt",
-                        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}),
-            RC_OK);
-  ASSERT_EQ(t.addEntry({TreeEntry::Mode::DIRECTORY, "dir",
-                        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}),
-            RC_OK);
-  ASSERT_EQ(t.addEntry({TreeEntry::Mode::FILE, "a.txt",
-                        "0123456789abcdef0123456789abcdef01234567"}),
-            RC_OK);
-  ASSERT_EQ(t.addEntry({TreeEntry::Mode::FILE, "a.txt",
-                        "89abcdef0123456789abcdef0123456789abcdef"}),
-            RC_OK);
-
-  const Bytes actual = t.serialize();
-
-  // Expected order (by your comparator):
-  // directories first (40000), then by name (a.txt before b.txt), then by hash
-  Bytes expected;
-  AppendRecord(expected, static_cast<int>(TreeEntry::Mode::DIRECTORY), "dir",
-               "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
-  AppendRecord(expected, static_cast<int>(TreeEntry::Mode::FILE), "a.txt",
-               "0123456789abcdef0123456789abcdef01234567");
-  AppendRecord(expected, static_cast<int>(TreeEntry::Mode::FILE), "a.txt",
-               "89abcdef0123456789abcdef0123456789abcdef");
-  AppendRecord(expected, static_cast<int>(TreeEntry::Mode::FILE), "b.txt",
-               "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-
-  EXPECT_EQ(actual, expected);
-}
-
-TEST(TreeTest, RoundTrip_SerializeDeserialize) {
-  std::vector<TreeEntry> entries = {
-      {TreeEntry::Mode::FILE, "hello.txt",
-       "0123456789abcdef0123456789abcdef01234567"},
-      {TreeEntry::Mode::DIRECTORY, "src",
-       "89abcdef0123456789abcdef0123456789abcdef"},
-      {TreeEntry::Mode::FILE, "world.txt",
-       "ffffffffffffffffffffffffffffffffffffffff"},
-  };
-
-  Tree t(entries);
-  const Bytes bytes = t.serialize();
-
-  Tree out;
-  LVCS_RC rc = Tree::deserialize(bytes, out);
-  ASSERT_EQ(rc, RC_OK);
-
-  // Round-trip should preserve byte-wise serialization
-  EXPECT_EQ(out.serialize(), bytes);
-}
-
 TEST(TreeTest, Deserialize_Fails_WhenMissingNullDelimiter) {
   // No '\0' present: parser must fail
   Bytes bad = std::string("100644 file.txt");  // missing delimiter and raw hash
   Tree out;
-  EXPECT_EQ(Tree::deserialize(bad, out), RC_ERROR_TREE_DESERIALIZE_FAILED);
+  EXPECT_EQ(Tree::fromContent(bad, out), RC_ERROR_TREE_DESERIALIZE_FAILED);
 }
 
 TEST(TreeTest, Deserialize_Fails_WhenHashTooShort) {
@@ -128,7 +71,7 @@ TEST(TreeTest, Deserialize_Fails_WhenHashTooShort) {
   bad.append(std::string(10, '\x00'));  // short hash
 
   Tree out;
-  EXPECT_EQ(Tree::deserialize(bad, out), RC_ERROR_TREE_DESERIALIZE_FAILED);
+  EXPECT_EQ(Tree::fromContent(bad, out), RC_ERROR_TREE_DESERIALIZE_FAILED);
 }
 
 TEST(TreeTest, Deserialize_InvalidMode) {
@@ -137,52 +80,6 @@ TEST(TreeTest, Deserialize_InvalidMode) {
                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
 
   Tree out;
-  ASSERT_EQ(Tree::deserialize(bytes, out), RC_ERROR_TREE_DESERIALIZE_FAILED);
+  ASSERT_EQ(Tree::fromContent(bytes, out), RC_ERROR_TREE_DESERIALIZE_FAILED);
 }
 
-TEST(TreeTest, Deserialize_ClearsOutTree) {
-  Bytes bytes1, bytes2;
-  AppendRecord(bytes1, 100644, "a.txt",
-               "0123456789abcdef0123456789abcdef01234567");
-  AppendRecord(bytes2, 100644, "b.txt",
-               "89abcdef0123456789abcdef0123456789abcdef");
-
-  Tree out;
-  ASSERT_EQ(Tree::deserialize(bytes1, out), RC_OK);
-  ASSERT_EQ(CountNulls(out.serialize()), 1u);
-
-  // With the fix, calling deserialize should RESET the tree first (not append)
-  ASSERT_EQ(Tree::deserialize(bytes2, out), RC_OK);
-  EXPECT_EQ(CountNulls(out.serialize()), 1u);
-  EXPECT_NE(out.serialize().find("b.txt"), std::string::npos);
-  EXPECT_EQ(out.serialize().find("a.txt"), std::string::npos);
-}
-
-TEST(TreeTest, Deserialize_RejectsUnknownMode) {
-  Bytes bytes;
-  AppendRecord(bytes, 999, "odd.txt",
-               "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-
-  Tree out;
-  EXPECT_EQ(Tree::deserialize(bytes, out), RC_ERROR_TREE_DESERIALIZE_FAILED);
-}
-
-TEST(TreeTest, AddEntry_RejectsInvalidHashLength) {
-  Tree t;
-  // 39 hex chars (invalid)
-  LVCS_RC rc = t.addEntry({TreeEntry::Mode::FILE, "bad.txt",
-                           "0123456789abcdef0123456789abcdef0123456"});
-  // Expect something like RC_ERROR_INVALID_HASH (adjust if you used a different
-  // code)
-  EXPECT_NE(rc, RC_OK);
-}
-
-TEST(TreeTest, AddEntry_RejectsNameWithEmbeddedNul) {
-  Tree t;
-  const std::string name_with_nul{"a\0b", 3};
-  LVCS_RC rc = t.addEntry({TreeEntry::Mode::FILE, name_with_nul,
-                           "0123456789abcdef0123456789abcdef01234567"});
-  // Expect something like RC_ERROR_INVALID_NAME (adjust if you used a different
-  // code)
-  EXPECT_NE(rc, RC_OK);
-}

@@ -18,7 +18,7 @@
   - [x] `--list`
 
 ### Staging & Snapshots
-- [ ] `lvcs status`
+- [x] `lvcs status`
 - [ ] `lvcs add`
   - [ ] `<pathspec>`
 - [ ] `lvcs reset`
