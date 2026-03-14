@@ -3,12 +3,12 @@
 #include <fstream>
 
 #include "lvcs/Define.h"
+#include "lvcs/FileSystem.h"
 #include "lvcs/Logger.h"
 #include "lvcs/Remote.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Types.h"
 #include "lvcs/User.h"
-#include "lvcs/FileSystem.h"
 
 namespace lvcs {
 
@@ -43,6 +43,27 @@ LVCS_RC Config::loadConfig() {
     LOG_ERROR("Failed to parse config file: %s", err.c_str());
     return RC_ERROR_PARSER_INVALID_ARGUMENT;
   }
+
+  auto userJson = configJson_["user"];
+  if (userJson.is_object()) {
+    if (userJson.contains("name") && userJson["name"].is_string() &&
+        userJson.contains("email") && userJson["email"].is_string()) {
+      std::string name = userJson["name"].get<std::string>();
+      std::string email = userJson["email"].get<std::string>();
+      user_ = std::make_shared<User>(name, email);
+    }
+  }
+
+  // auto remotesJson = configJson_["remote"];
+  // if (remotesJson.is_object()) {
+  //   for (auto& [remoteName, remoteInfo] : remotesJson.items()) {
+  //     std::string url = remoteInfo["url"].get<std::string>();
+  //     auto remote = std::make_shared<Remote>(remoteName, url);
+  //     remote->setUrl(url);
+  //   }
+  // }
+  // TODO: Need to update remote_ to remotes_
+
   return RC_OK;
 }
 
@@ -98,6 +119,20 @@ LVCS_RC Config::setUser(const std::shared_ptr<User>& user) {
 LVCS_RC Config::setRemote(const std::shared_ptr<Remote>& remote) {
   remote_ = remote;
   return RC_OK;
+}
+
+User Config::getUser() {
+  if (user_) {
+    return *user_;
+  }
+  return User();
+}
+
+Remote Config::getRemote() {
+  if (remote_) {
+    return *remote_;
+  }
+  return Remote();
 }
 
 nlohmann::json Config::getConfigJson() const { return configJson_; }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+
 #include "lvcs/Types.h"
 namespace lvcs {
 
@@ -13,10 +14,10 @@ class User {
   LVCS_RC setName(const std::string& name);
   LVCS_RC setEmail(const std::string& email);
 
-  std::string getName() const { return name_; }
-  std::string getEmail() const { return email_; }
+  std::string getName() const;
+  std::string getEmail() const;
 
-  std::string toString() const { return name_ + " <" + email_ + ">"; }
+  std::string toString() const;
 
  private:
   std::string name_;
@@ -24,4 +25,4 @@ class User {
   // TBD
 };
 
-}  // namespace git
+}  // namespace lvcs

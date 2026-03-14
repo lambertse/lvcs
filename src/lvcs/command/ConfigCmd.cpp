@@ -13,9 +13,14 @@ namespace lvcs {
 
 ConfigCommand::~ConfigCommand() = default;
 
-ConfigCommand::ConfigCommand() = default;
+ConfigCommand::ConfigCommand() : LVCSCommand(CommandType::CONFIG) {}
 
 LVCS_RC ConfigCommand::parse(int argc, const char* argv[]) {
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(LVCSCommand::parse(argc, argv))) {
+    return rc;
+  }
+
   std::unique_ptr<cxxopts::Options> allocated(
       new cxxopts::Options(argv[0], " - lvcs clone command"));
   auto& options = *allocated;
@@ -34,7 +39,6 @@ LVCS_RC ConfigCommand::parse(int argc, const char* argv[]) {
   // clang-format on
   auto result = options.parse(argc, argv);
 
-  LVCS_RC rc = RC_ERROR_MISSING_ARGUMENT;
   std::shared_ptr<ShowHelpStep> showHelpStep = nullptr;
   std::shared_ptr<UserConfigStep> userCfgStep = nullptr;
   do {

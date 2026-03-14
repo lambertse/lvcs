@@ -13,24 +13,14 @@
 namespace lvcs {
 namespace {
 LVCSObjectType parseType(const std::string& typeStr);
-}
+std::string typeStr(LVCSObjectType type);
+}  // namespace
 const static fs::path sObjectDir = PathDefinition::getInstance().objectsDir();
 
 LVCSObject::LVCSObject(LVCSObjectType type, std::string content)
     : type_(type), content_(std::move(content)) {}
 
 LVCSObjectType LVCSObject::type() const { return type_; }
-
-std::string LVCSObject::typeStr() const {
-  switch (type_) {
-    case LVCSObjectType::BLOB:
-      return "blob";
-    case LVCSObjectType::TREE:
-      return "tree";
-    default:
-      return "unknown";
-  }
-}
 
 Bytes LVCSObject::hash() const {
   SHA1 sha1;
@@ -97,6 +87,10 @@ LVCS_RC LVCSObject::saveObject(const LVCSObject& object, Bytes& outHash) {
 }
 
 LVCS_RC LVCSObject::loadObject(const Bytes& hash, LVCSObject& outObject) {
+  if (hash.empty()) {
+    LOG_ERROR("Hash is empty");
+    return RC_ERROR_REPOSIOTORY_OBJECT_NOT_FOUND;
+  }
   fs::path objPath = sObjectDir / hash.substr(0, 2) / hash.substr(2);
   if (!fs::exists(objPath)) {
     LOG_ERROR("Object with hash %s does not exist", hash.c_str());
@@ -112,7 +106,7 @@ LVCS_RC LVCSObject::loadObject(const Bytes& hash, LVCSObject& outObject) {
 
 Bytes LVCSObject::rawBuffer() const {
   std::ostringstream header;
-  header << typeStr() << " " << content_.size() << '\0';
+  header << typeStr(type_) << " " << content_.size() << '\0';
   std::string hdr = header.str();
   return hdr + content_;
 }
@@ -123,9 +117,24 @@ LVCSObjectType parseType(const std::string& typeStr) {
     return LVCSObjectType::BLOB;
   } else if (typeStr == "tree") {
     return LVCSObjectType::TREE;
+  } else if (typeStr == "commit") {
+    return LVCSObjectType::COMMIT;
   }
   return LVCSObjectType::UNKNOWN;
 }
+std::string typeStr(LVCSObjectType type) {
+  switch (type) {
+    case LVCSObjectType::BLOB:
+      return "blob";
+    case LVCSObjectType::TREE:
+      return "tree";
+    case LVCSObjectType::COMMIT:
+      return "commit";
+    default:
+      return "unknown";
+  }
+}
+
 }  // namespace
 
 }  // namespace lvcs

@@ -36,7 +36,7 @@ std::string Branch::getBranchCommit(const std::string& branchName) {
 
 LVCS_RC Branch::setBranchCommit(const std::string& branchName,
                                 const std::string& commitHash) {
-  fs::path branchFile = sHeadFile / branchName;
+  fs::path branchFile = sHeadsDir / branchName;
   return FileUtils::writeTextToFile(branchFile, commitHash + '\n');
 }
 

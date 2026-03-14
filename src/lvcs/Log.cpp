@@ -4,11 +4,11 @@
 
 #include "lvcs/Branch.h"
 #include "lvcs/Commit.h"
+#include "lvcs/Date.h"
 #include "lvcs/LVCSObject.h"
 #include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/User.h"
-#include "lvcs/Date.h"
 
 namespace lvcs {
 
@@ -34,13 +34,16 @@ void Log::printLog(int count) {
     LOG_INFO("Author: %s <%s>", commit.getAuthor()->getName().c_str(),
              commit.getAuthor()->getEmail().c_str());
     LOG_INFO("Date:   %s\n", date.toString().c_str());
-    LOG_INFO("\n    %s\n", commit.getTitle().c_str());
+    if (!commit.getTitle().empty()) {
+      LOG_INFO("    %s\n", commit.getTitle().c_str());
+    }
     LOG_INFO("    %s\n", commit.getMessage().c_str());
+    LOG_INFO("--------------------------------------------------\n");
 
     commitHash =
         commit.getParentHashes().empty() ? "" : commit.getParentHashes()[0];
 
-    count++;
+    count--;
   }
 }
 

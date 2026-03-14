@@ -8,6 +8,7 @@
 #include "lvcs/Logger.h"
 #include "lvcs/PathDefinition.h"
 #include "lvcs/ReturnCode.h"
+#include "lvcs/Status.h"
 #include "lvcs/utils/FileUtil.h"
 
 namespace lvcs {
@@ -50,24 +51,31 @@ LVCS_RC Add::addDir(const std::string& relPath) {
     LOG_ERROR("Directory %s does not exist", dirPath.string().c_str());
     return RC_ERROR_NOT_A_DIRECTORY;
   }
+  auto files = FileUtils::getAllFiles(
+      dirPath, PathDefinition::getInstance().ignoredPaths());
 
   Indexes index;
   Index::loadIndex(index);
-  for (const auto& entry : fs::recursive_directory_iterator(dirPath)) {
-    if (!fs::is_regular_file(entry.path())) continue;
+  Indexes lastCommitIndex = Status::buildIndexFromLastCommit();
 
-    auto relFilePath = fs::relative(entry.path(), sCWD).string();
-    if (FileUtils::pathContainsDotLVCS(relFilePath)) {
-      LOG_VERBOSE("Skipping internal file %s", relFilePath.c_str());
-      continue;
-    }
+  for (const auto& file : files) {
+    auto relFilePath = fs::relative(file, sCWD).string();
 
     Bytes content;
-    if (RC_FAILURE(rc = FileUtils::readTextFromFile(entry.path(), content))) {
+    if (RC_FAILURE(rc = FileUtils::readTextFromFile(file, content))) {
       return rc;
     }
     Blob blob(content);
-    Bytes blobHash;
+    Bytes blobHash = blob.hash();
+    if (lastCommitIndex.find(relFilePath) != lastCommitIndex.end() &&
+        lastCommitIndex[relFilePath] == blobHash) {
+      continue;  // skip unchanged files
+    }
+    if (index.find(relFilePath) != index.end() &&
+        index[relFilePath] == blobHash) {
+      continue;  // skip already staged files
+    }
+
     LVCSObject::saveObject(blob, blobHash);
     index[relFilePath] = blobHash;
     count++;

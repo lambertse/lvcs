@@ -22,7 +22,7 @@ Status::Status() { init(); }
 
 Status::~Status() = default;
 
-Indexes Status::buildIndexFromLastCommit() const {
+Indexes Status::buildIndexFromLastCommit() {
   std::string currentBranch = Branch::getCurrentBranch();
   LOG_INFO("Current branch: %s", currentBranch.c_str());
   std::string commitHash = Branch::getBranchCommit(currentBranch);
@@ -39,7 +39,8 @@ Indexes Status::buildIndexFromLastCommit() const {
     return {};
   }
   Commit commit = Commit::fromContent(commitObj.content());
-  if (auto treeHash = commit.getTreeHash(); !treeHash.empty()) {
+  auto treeHash = commit.getTreeHash();
+  if (!treeHash.empty()) {
     if (RC_FAILURE(
             rc = Index::createIndexFromTree(treeHash, lastCommitIdxFile))) {
       LOG_ERROR("Failed to load index from tree %s: %d", treeHash.c_str(), rc);
@@ -49,7 +50,7 @@ Indexes Status::buildIndexFromLastCommit() const {
   return lastCommitIdxFile;
 }
 
-FileBlobMap Status::buildWorkingFilesBlobHash() const {
+FileBlobMap Status::buildWorkingFilesBlobHash() {
   FileBlobMap workingFilesBlobHash;
   auto files =
       FileUtils::getAllFiles(PathDefinition::getInstance().workingDir(),
@@ -93,15 +94,13 @@ void Status::collectStageFiles(const Indexes& lastCommitIndex,
   }
 }
 
-void Status::collectUnstagedFiles(const Indexes& lastCommitIndex,
-                                  const FileBlobMap& currentBlobHashes) {
+void Status::collectUnstagedFiles(const FileBlobMap& workingBlobHash,
+                                  const Indexes& currentIndexes) {
   LOG_VERBOSE("Collecting unstaged modified files...");
-  // Unstaged modified files: in last commit but modified in working dir (blob
-  // hash different)
-  for (const auto& [wRelPath, wBlobHash] : currentBlobHashes) {
-    auto it = lastCommitIndex.find(wRelPath);
-    if (it != lastCommitIndex.end() && it->second != wBlobHash) {
-      LOG_INFO("Unstaged modified file: %s", wRelPath.c_str());
+  // Unstaged modified files: in working dir and index but blob hash different
+  for (const auto& [wRelPath, wBlobHash] : workingBlobHash) {
+    auto it = currentIndexes.find(wRelPath);
+    if (it != currentIndexes.end() && it->second != wBlobHash) {
       unstagedFiles_.push_back(wRelPath);
     }
   }
@@ -120,12 +119,12 @@ void Status::collectUntrackedFiles(const Indexes& lastCommitIndex,
   }
 }
 
-void Status::collectDeletedFiles(const Indexes lastCommitIndex,
-                                 const Indexes& currentIndex) {
+void Status::collectDeletedFiles(const Indexes& lastCommitIndex,
+                                 const FileBlobMap& currentBlobHashes) {
   LOG_VERBOSE("Collecting deleted files...");
   // Deleted files: in last commit but not in working dir
   for (const auto& [lRelPath, _] : lastCommitIndex) {
-    if (currentIndex.find(lRelPath) == currentIndex.end()) {
+    if (currentBlobHashes.find(lRelPath) == currentBlobHashes.end()) {
       deletedFiles_.push_back(lRelPath);
     }
   }
@@ -140,9 +139,9 @@ void Status::init() {
   FileBlobMap workingBlobHash = buildWorkingFilesBlobHash();
 
   collectStageFiles(lastCommitIndex, currentIndex);
-  collectUnstagedFiles(lastCommitIndex, workingBlobHash);
+  collectUnstagedFiles(currentIndex, workingBlobHash);
   collectUntrackedFiles(lastCommitIndex, currentIndex, workingBlobHash);
-  collectDeletedFiles(lastCommitIndex, currentIndex);
+  collectDeletedFiles(lastCommitIndex, workingBlobHash);
 }
 
 void Status::print() {

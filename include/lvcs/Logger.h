@@ -11,19 +11,19 @@
 
 // Log macros
 #define LOG_INFO(fmt, ...) \
-  printf(COLOR_INFO "[INFO] " COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  printf(COLOR_INFO COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_DEBUG(fmt, ...) \
-  printf(COLOR_DEBUG "[DEBUG] " COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  printf(COLOR_DEBUG COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_ERROR(fmt, ...) \
-  fprintf(stderr, COLOR_ERROR "[ERROR] " COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  fprintf(stderr, COLOR_ERROR COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_VERBOSE(fmt, ...) \
-  printf(COLOR_VERBOSE "[VERBOSE] " COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  printf(COLOR_VERBOSE COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_WARN(fmt, ...) \
-  printf(COLOR_WARN "[WARN] " COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  printf(COLOR_WARN COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_RED(fmt, ...) \
   printf(COLOR_ERROR fmt COLOR_RESET "\n", ##__VA_ARGS__)

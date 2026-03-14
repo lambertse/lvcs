@@ -32,9 +32,14 @@ class CloneStep : public Step {
 
 CloneCommand::~CloneCommand() = default;
 
-CloneCommand::CloneCommand() = default;
+CloneCommand::CloneCommand() : LVCSCommand(CommandType::CLONE) {}
 
 LVCS_RC CloneCommand::parse(int argc, const char* argv[]) {
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(LVCSCommand::parse(argc, argv))) {
+    return rc;
+  }
+
   std::unique_ptr<cxxopts::Options> allocated(
       new cxxopts::Options(argv[0], " - lvcs clone command"));
   auto& options = *allocated;
@@ -53,7 +58,6 @@ LVCS_RC CloneCommand::parse(int argc, const char* argv[]) {
   options.parse_positional({"url", "path"});
   options.positional_help("<url> [path]");
 
-  LVCS_RC rc = RC_OK;
   std::shared_ptr<ShowHelpStep> showHelpStep = nullptr;
   std::shared_ptr<CloneStep> cloneStep = nullptr;
   do {

@@ -7,7 +7,7 @@ namespace lvcs {
 
 class Remote {
  public:
-  Remote(const std::string& name, const std::string& url);
+  Remote(const std::string& name = "origin", const std::string& url = "");
   ~Remote() = default;
 
   LVCS_RC setUrl(const std::string& url);

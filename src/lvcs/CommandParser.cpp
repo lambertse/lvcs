@@ -6,6 +6,7 @@
 #include "lvcs/ReturnCode.h"
 #include "lvcs/command/AddCmd.h"
 #include "lvcs/command/CloneCmd.h"
+#include "lvcs/command/CommitCmd.h"
 #include "lvcs/command/ConfigCmd.h"
 #include "lvcs/command/InitCmd.h"
 #include "lvcs/command/LogCmd.h"
@@ -50,6 +51,8 @@ ICommandPtr parseCommandType(const char* commandType) {
     return std::make_shared<StatusCommand>();
   } else if (strcmp(commandType, "add") == 0) {
     return std::make_shared<AddCommand>();
+  } else if (strcmp(commandType, "commit") == 0) {
+    return std::make_shared<CommitCommand>();
   }
   return nullptr;
 }

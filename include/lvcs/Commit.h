@@ -11,15 +11,16 @@ namespace lvcs {
 class User;
 class Commit : public LVCSObject {
  public:
-  Commit(std::shared_ptr<User> author, std::shared_ptr<User> committer,
-         const std::string& title, const std::string& message,
-         const Bytes& treeHash, const std::vector<Bytes>& parentHashes,
-         time_t timeStamp = 0);
   ~Commit() = default;
 
+  static Commit createCommit(const std::string& title,
+                             const std::string& message,
+                             std::shared_ptr<User> author = nullptr,
+                             std::shared_ptr<User> committer = nullptr);
   static Commit fromContent(const Bytes& content);
-  // Getter:
- public:
+  LVCS_RC commit();
+
+  // Getters
   std::shared_ptr<User> getAuthor() const;
   std::shared_ptr<User> getCommitter() const;
   std::string getTitle() const;
@@ -27,9 +28,17 @@ class Commit : public LVCSObject {
   Bytes getTreeHash() const;
   std::vector<Bytes> getParentHashes() const;
   time_t getTimeStamp() const;
+  //
+ private:
+  Commit(std::shared_ptr<User> author, std::shared_ptr<User> committer,
+         const std::string& title, const std::string& message,
+         const Bytes& treeHash, const std::vector<Bytes>& parentHashes,
+         time_t timeStamp = 0);
 
-  /*  private: */
+  LVCS_RC init();
   Bytes serializeCommit() const;
+  bool isWorkingDirClean() const;
+  LVCS_RC __commit(Bytes& outCommitHash);
 
  private:
   std::shared_ptr<User> author_;
@@ -39,6 +48,8 @@ class Commit : public LVCSObject {
   Bytes treeHash_;
   std::vector<Bytes> parentHashes_;
   time_t timeStamp_;
+
+  std::string branchName_;
 };
 
 }  // namespace lvcs

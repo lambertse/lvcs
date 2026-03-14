@@ -3,11 +3,12 @@
 #include <cxxopts/cxxopts.hpp>
 #include <memory>
 
+#include "lvcs/Add.h"
+#include "lvcs/Command.h"
 #include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Step.h"
 #include "lvcs/Types.h"
-#include "lvcs/Add.h"
 
 namespace lvcs {
 
@@ -30,11 +31,15 @@ class AddStep : public Step {
   std::vector<std::string> paths_;
 };
 
-AddCommand::AddCommand() = default;
+AddCommand::AddCommand() : LVCSCommand(CommandType::ADD) {}
 
 AddCommand::~AddCommand() = default;
 
 LVCS_RC AddCommand::parse(int argc, const char* argv[]) {
+  LVCS_RC rc = RC_OK;
+  if(RC_FAILURE(LVCSCommand::parse(argc, argv))) {
+    return rc;
+  }
   std::unique_ptr<cxxopts::Options> allocated(
       new cxxopts::Options(argv[0], " - lvcs clone command"));
   auto& options = *allocated;
@@ -51,7 +56,6 @@ LVCS_RC AddCommand::parse(int argc, const char* argv[]) {
   options.parse_positional({"path"});
   options.positional_help("<path>");
 
-  LVCS_RC rc = RC_OK;
   std::shared_ptr<ShowHelpStep> showHelpStep = nullptr;
   std::shared_ptr<AddStep> addStep = nullptr;
   do {

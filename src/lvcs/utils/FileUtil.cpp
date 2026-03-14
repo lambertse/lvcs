@@ -10,9 +10,10 @@
 
 namespace lvcs::FileUtils {
 
-LVCS_RC writeTextToFile(const fs::path& file_path, const std::string& content) {
+LVCS_RC writeTextToFile(const fs::path& file_path, const std::string& content,
+                        int mode) {
   try {
-    std::ofstream ofs(file_path);
+    std::ofstream ofs(file_path, mode);
     if (!ofs) {
       return RC_ERROR_FILE_WRITE_FAILED;
     }
@@ -26,9 +27,10 @@ LVCS_RC writeTextToFile(const fs::path& file_path, const std::string& content) {
   }
 }
 
-LVCS_RC readTextFromFile(const fs::path& file_path, std::string& outContent) {
+LVCS_RC readTextFromFile(const fs::path& file_path, std::string& outContent,
+                         int mode) {
   try {
-    std::ifstream ifs(file_path);
+    std::ifstream ifs(file_path, mode);
     if (!ifs) {
       return RC_ERROR_FILE_READ_FAILED;
     }

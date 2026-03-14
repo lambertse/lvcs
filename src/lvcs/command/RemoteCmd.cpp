@@ -35,9 +35,14 @@ class RemoteListStep : public Step {
 
 RemoteCommand::~RemoteCommand() = default;
 
-RemoteCommand::RemoteCommand() = default;
+RemoteCommand::RemoteCommand() : LVCSCommand(CommandType::REMOTE) {}
 
 LVCS_RC RemoteCommand::parse(int argc, const char* argv[]) {
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(LVCSCommand::parse(argc, argv))) {
+    return rc;
+  }
+
   std::unique_ptr<cxxopts::Options> allocated(
       new cxxopts::Options(argv[0], " - lvcs clone command"));
   auto& options = *allocated;
@@ -58,7 +63,6 @@ LVCS_RC RemoteCommand::parse(int argc, const char* argv[]) {
   options.parse_positional({"name", "url"});
 
   auto result = options.parse(argc, argv);
-  LVCS_RC rc = RC_OK;
 
   std::shared_ptr<ShowHelpStep> showHelpStep = nullptr;
   std::shared_ptr<RemoteListStep> remoteListStep = nullptr;

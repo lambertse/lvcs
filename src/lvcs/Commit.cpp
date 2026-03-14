@@ -2,7 +2,17 @@
 
 #include <sstream>
 
+#include "lvcs/Branch.h"
+#include "lvcs/Config.h"
+#include "lvcs/Index.h"
+#include "lvcs/LVCSObject.h"
+#include "lvcs/Logger.h"
+#include "lvcs/PathDefinition.h"
+#include "lvcs/ReturnCode.h"
+#include "lvcs/Tree.h"
+#include "lvcs/Types.h"
 #include "lvcs/User.h"
+#include "lvcs/utils/FileUtil.h"
 
 namespace lvcs {
 
@@ -12,19 +22,55 @@ static const std::string PARENT = "parent ";
 static const std::string AUTHOR = "author ";
 static const std::string COMMITTER = "committer ";
 }  // namespace constant
+//
+const static fs::path sHeadFile = PathDefinition::getInstance().headFile();
+const static fs::path sHeadsDir = PathDefinition::getInstance().headsDir();
 
-Commit::Commit(std::shared_ptr<User> author, std::shared_ptr<User> committer,
-               const std::string& title, const std::string& message,
-               const Bytes& treeHash, const std::vector<Bytes>& parentHashes,
-               time_t timeStamp)
-    : author_(std::move(author)),
-      committer_(std::move(committer)),
-      title_(title),
-      message_(message),
-      treeHash_(treeHash),
-      parentHashes_(parentHashes) {
-  timeStamp_ = timeStamp == 0 ? std::time(nullptr) : timeStamp;
+Commit Commit::createCommit(const std::string& title,
+                            const std::string& message,
+                            std::shared_ptr<User> author,
+                            std::shared_ptr<User> committer) {
+  return Commit(author, committer, title, message, {}, {});
+}
+
+LVCS_RC Commit::commit() {
+  LVCS_RC rc = RC_OK;
+  if (rc = init(); RC_FAILURE(rc)) {
+    LOG_ERROR("Failed to initialize commit object: %d", rc);
+    return rc;
+  }
+  if (message_.empty()) {
+    LOG_ERROR("Commit message cannot be empty");
+    return RC_ERROR_COMMIT_EMPTY_MESSAGE;
+  }
+  if (isWorkingDirClean()) {
+    LOG_INFO("Working directory is clean, nothing to commit");
+    return RC_OK;
+  }
+
+  Bytes commitHash;
+  if (RC_FAILURE(rc = __commit(commitHash))) {
+    LOG_ERROR("Failed to create commit object: %d", rc);
+    return rc;
+  }
+
+  LOG_INFO("Committed to branch %s with commit hash %s", branchName_.c_str(),
+           commitHash.c_str());
+
+  return RC_OK;
+}
+
+LVCS_RC Commit::init() {
+  LVCS_RC rc = RC_OK;
+  Bytes treeHash;
+  Tree::createTreeFromIndex(treeHash);
+
+  std::string parentCommit = Branch::getBranchCommit(branchName_);
+  treeHash_ = std::move(treeHash);
+  parentHashes_ = {parentCommit};
+
   content_ = serializeCommit();
+  return rc;
 }
 
 Bytes Commit::serializeCommit() const {
@@ -41,6 +87,63 @@ Bytes Commit::serializeCommit() const {
   oss << title_ << "\n\n";
   oss << message_ << "\n";
   return oss.str();
+}
+
+bool Commit::isWorkingDirClean() const {
+  Indexes index;
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(rc = Index::loadIndex(index))) {
+    LOG_ERROR("Failed to load index: %d", rc);
+    return rc;
+  }
+
+  if (!parentHashes_.empty() && !parentHashes_[0].empty()) {
+    LVCSObject parentObject;
+    LVCSObject::loadObject(parentHashes_[0], parentObject);
+    Commit parentCommitContent = Commit::fromContent(parentObject.content());
+    if (treeHash_ == parentCommitContent.getTreeHash()) {
+      LOG_ERROR("No changes to commit");
+      return RC_OK;
+    }
+  }
+
+  return index.empty();
+}
+
+LVCS_RC Commit::__commit(Bytes& outCommitHash) {
+  LVCS_RC rc = RC_OK;
+  Bytes commitHash;
+  if (RC_FAILURE(rc = LVCSObject::saveObject(*this, commitHash))) {
+    return rc;
+  }
+
+  Branch::setBranchCommit(branchName_, commitHash);
+  Index::saveIndex({});
+  outCommitHash = std::move(commitHash);
+  return rc;
+}
+
+Commit::Commit(std::shared_ptr<User> author, std::shared_ptr<User> committer,
+               const std::string& title, const std::string& message,
+               const Bytes& treeHash, const std::vector<Bytes>& parentHashes,
+               time_t timeStamp)
+    : author_(std::move(author)),
+      committer_(std::move(committer)),
+      title_(title),
+      message_(message),
+      treeHash_(treeHash),
+      parentHashes_(parentHashes),
+      LVCSObject(LVCSObjectType::COMMIT, {}) {
+  if (!author_) {
+    Config config;
+    author_ = std::make_shared<User>(config.getUser());
+  }
+  if (!committer_) {
+    committer_ = author_;
+  }
+  timeStamp_ = timeStamp == 0 ? std::time(nullptr) : timeStamp;
+  branchName_ = Branch::getCurrentBranch();
+  content_ = serializeCommit();
 }
 
 Commit Commit::fromContent(const Bytes& content) {
@@ -107,6 +210,7 @@ Commit Commit::fromContent(const Bytes& content) {
   if (!messageStr.empty() && messageStr.back() == '\n') {
     messageStr.pop_back();
   }
+
   return Commit(author, committer, title, messageStr, treeHash, parentHashes);
 }
 

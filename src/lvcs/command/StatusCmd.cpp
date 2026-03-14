@@ -21,9 +21,14 @@ class PrintStatusStep : public Step {
 
 StatusCommand::~StatusCommand() = default;
 
-StatusCommand::StatusCommand() = default;
+StatusCommand::StatusCommand() : LVCSCommand(CommandType::STATUS) {}
 
 LVCS_RC StatusCommand::parse(int argc, const char* argv[]) {
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(LVCSCommand::parse(argc, argv))) {
+    return rc;
+  }
+
   std::unique_ptr<cxxopts::Options> allocated(
       new cxxopts::Options(argv[0], " - lvcs clone command"));
   auto& options = *allocated;
@@ -41,7 +46,6 @@ LVCS_RC StatusCommand::parse(int argc, const char* argv[]) {
 
   std::shared_ptr<ShowHelpStep> showHelpStep = nullptr;
   std::shared_ptr<PrintStatusStep> printStatusStep = nullptr;
-  LVCS_RC rc = RC_OK;
   do {
     if (result.count("help")) {
       showHelpStep = std::make_shared<ShowHelpStep>(options.help());

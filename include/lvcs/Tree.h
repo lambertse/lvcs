@@ -4,9 +4,9 @@
 #include <string>
 #include <vector>
 
+#include "lvcs/Blob.h"
 #include "lvcs/LVCSObject.h"
 #include "lvcs/Types.h"
-#include "lvcs/Blob.h"
 
 namespace lvcs {
 
@@ -22,8 +22,8 @@ struct TreeEntry {
 };
 
 struct Node {
-  FileBlobMap files;  // filename -> blob hash
-  std::map<std::string, Node> dirs;          // dirname -> subtree
+  FileBlobMap files;                 // filename -> blob hash
+  std::map<std::string, Node> dirs;  // dirname -> subtree
 };
 
 class Tree : public LVCSObject {
@@ -33,8 +33,7 @@ class Tree : public LVCSObject {
   ~Tree() override = default;
 
   std::vector<TreeEntry> getEntries() const;
-  LVCS_RC createTreeFromIndex(std::string& treeHash) const;
-
+  static LVCS_RC createTreeFromIndex(std::string& treeHash);
   static LVCS_RC fromContent(const Bytes& content, Tree& outTree);
 
  private:

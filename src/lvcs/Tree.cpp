@@ -153,7 +153,7 @@ LVCS_RC Tree::fromContent(const Bytes& data, Tree& outTree) {
 
 // Tree creation from index: create a tree object from the current index state
 // and return its hash.
-LVCS_RC Tree::createTreeFromIndex(std::string& treeHash) const {
+LVCS_RC Tree::createTreeFromIndex(std::string& treeHash) {
   Indexes index;
   LVCS_RC rc = RC_OK;
   if (RC_FAILURE(rc = Index::loadIndex(index))) {

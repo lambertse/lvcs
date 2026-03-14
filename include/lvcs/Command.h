@@ -5,6 +5,18 @@
 #include "lvcs/Types.h"
 namespace lvcs {
 
+enum class CommandType {
+  UNDEFINED,
+  INIT,
+  CLONE,
+  ADD,
+  COMMIT,
+  LOG,
+  STATUS,
+  CONFIG,
+  REMOTE
+};
+
 using ICommandPtr = std::shared_ptr<class ICommand>;
 class ICommand {
  public:
@@ -15,12 +27,13 @@ class ICommand {
 
 class LVCSCommand : public ICommand {
  public:
-  LVCSCommand();
+  LVCSCommand(CommandType type = CommandType::UNDEFINED);
   ~LVCSCommand() override = default;
   virtual LVCS_RC execute() override;
   virtual LVCS_RC parse(int argc, const char* argv[]) override;
 
  protected:
+  CommandType commandType_;
   StepSharedPtr steps_;
 };
 }  // namespace lvcs

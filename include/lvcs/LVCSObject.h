@@ -8,6 +8,7 @@ enum class LVCSObjectType {
   UNKNOWN = 0,
   BLOB,
   TREE,
+  COMMIT,
 };
 class LVCSObject {
  public:
@@ -24,7 +25,6 @@ class LVCSObject {
 
  private:
   Bytes rawBuffer() const;
-  std::string typeStr() const;
 
   static Bytes serialize(LVCSObject object);
   static LVCSObject deserialize(const Bytes& data);

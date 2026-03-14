@@ -5,6 +5,7 @@
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Step.h"
 #include "lvcs/Types.h"
+#include "lvcs/Log.h"
 
 namespace lvcs {
 
@@ -13,6 +14,7 @@ class PrintLogStep : public Step {
   PrintLogStep(int logSize) : logSize_(logSize) {};
   LVCS_RC execute() override {
     LVCS_RC rc = RC_OK;
+    Log::printLog(logSize_);
     return rc;
   }
 
@@ -22,9 +24,14 @@ class PrintLogStep : public Step {
 
 LogCommand::~LogCommand() = default;
 
-LogCommand::LogCommand() = default;
+LogCommand::LogCommand() : LVCSCommand(CommandType::LOG) {}
 
 LVCS_RC LogCommand::parse(int argc, const char* argv[]) {
+  LVCS_RC rc = RC_OK;
+  if (RC_FAILURE(LVCSCommand::parse(argc, argv))) {
+    return rc;
+  }
+
   std::unique_ptr<cxxopts::Options> allocated(
       new cxxopts::Options(argv[0], " - lvcs clone command"));
   auto& options = *allocated;
@@ -42,7 +49,6 @@ LVCS_RC LogCommand::parse(int argc, const char* argv[]) {
 
   std::shared_ptr<ShowHelpStep> showHelpStep = nullptr;
   std::shared_ptr<PrintLogStep> printLogStep = nullptr;
-  LVCS_RC rc = RC_OK;
   do {
     if (result.count("help")) {
       showHelpStep = std::make_shared<ShowHelpStep>(options.help());

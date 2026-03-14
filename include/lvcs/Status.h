@@ -6,32 +6,28 @@
 
 namespace lvcs {
 
-enum class StageFileStatus {
-  ADDED,
-  MODIFIED
-};
+enum class StageFileStatus { ADDED, MODIFIED };
 class Status {
  public:
   Status();
   ~Status();
 
   void print();
+  static Indexes buildIndexFromLastCommit();
+  static FileBlobMap buildWorkingFilesBlobHash();
 
  private:
   void init();
 
-  Indexes buildIndexFromLastCommit() const;
-  FileBlobMap buildWorkingFilesBlobHash() const;
-
-  void collectStageFiles(const Indexes& lastCommitIndex,
+  void collectStageFiles(const FileBlobMap& workingBlobHash,
                          const Indexes& currentIndex);
-  void collectUnstagedFiles(const Indexes& lastCommitIndex,
+  void collectUnstagedFiles(const Indexes& currentIndex,
                             const FileBlobMap& workingBlobHash);
   void collectUntrackedFiles(const Indexes& lastCommitIndex,
                              const Indexes& currentIndex,
                              const FileBlobMap& workingBlobHash);
-  void collectDeletedFiles(const Indexes lastCommitIndex,
-                           const Indexes& currentIndex);
+  void collectDeletedFiles(const Indexes& lastCommitIndex,
+                           const FileBlobMap& workingBlobHash);
 
  private:
   std::vector<std::pair<StageFileStatus, std::string>> stageFiles_;
