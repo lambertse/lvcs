@@ -94,13 +94,19 @@ void Status::collectStageFiles(const Indexes& lastCommitIndex,
   }
 }
 
-void Status::collectUnstagedFiles(const FileBlobMap& workingBlobHash,
-                                  const Indexes& currentIndexes) {
+void Status::collectUnstagedFiles(const Indexes& lastCommitIndex,
+                                  const Indexes& currentIndex,
+                                  const FileBlobMap& workingBlobHash) {
   LOG_VERBOSE("Collecting unstaged modified files...");
   // Unstaged modified files: in working dir and index but blob hash different
   for (const auto& [wRelPath, wBlobHash] : workingBlobHash) {
-    auto it = currentIndexes.find(wRelPath);
-    if (it != currentIndexes.end() && it->second != wBlobHash) {
+    auto it = currentIndex.find(wRelPath);
+    if (it != currentIndex.end() && it->second == wBlobHash) {
+      continue;  // skip files already staged with same content
+    }
+
+    it = lastCommitIndex.find(wRelPath);
+    if (it != lastCommitIndex.end() && it->second != wBlobHash) {
       unstagedFiles_.push_back(wRelPath);
     }
   }
@@ -139,7 +145,7 @@ void Status::init() {
   FileBlobMap workingBlobHash = buildWorkingFilesBlobHash();
 
   collectStageFiles(lastCommitIndex, currentIndex);
-  collectUnstagedFiles(currentIndex, workingBlobHash);
+  collectUnstagedFiles(lastCommitIndex, currentIndex, workingBlobHash);
   collectUntrackedFiles(lastCommitIndex, currentIndex, workingBlobHash);
   collectDeletedFiles(lastCommitIndex, workingBlobHash);
 }

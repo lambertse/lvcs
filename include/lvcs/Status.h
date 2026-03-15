@@ -19,9 +19,10 @@ class Status {
  private:
   void init();
 
-  void collectStageFiles(const FileBlobMap& workingBlobHash,
+  void collectStageFiles(const Indexes& lastCommitIndex,
                          const Indexes& currentIndex);
-  void collectUnstagedFiles(const Indexes& currentIndex,
+  void collectUnstagedFiles(const Indexes& lastCommitIndex,
+                            const Indexes& currentIndex,
                             const FileBlobMap& workingBlobHash);
   void collectUntrackedFiles(const Indexes& lastCommitIndex,
                              const Indexes& currentIndex,
