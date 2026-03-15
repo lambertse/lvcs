@@ -9,6 +9,7 @@
 #include "lvcs/PathDefinition.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Status.h"
+#include "lvcs/Types.h"
 #include "lvcs/utils/FileUtil.h"
 
 namespace lvcs {
@@ -17,7 +18,7 @@ const static fs::path sCWD = PathDefinition::getInstance().workingDir();
 
 Add::Add() {}
 
-LVCS_RC Add::addFile(const std::string& relPath) {
+LVCS_RC Add::addFileInternal(Indexes& index, const std::string& relPath) {
   LVCS_RC rc = RC_OK;
   fs::path filePath = sCWD / relPath;
   if (!fs::exists(filePath)) {
@@ -35,11 +36,35 @@ LVCS_RC Add::addFile(const std::string& relPath) {
     return rc;
   }
 
-  Indexes index;
   Index::loadIndex(index);
   index[relPath] = blobHash;
-  Index::saveIndex(index);
 
+  return rc;
+}
+
+LVCS_RC Add::addFile(const std::string& relPath) {
+  LVCS_RC rc = RC_OK;
+  fs::path filePath = sCWD / relPath;
+  if (!fs::exists(filePath)) {
+    LOG_ERROR("File %s does not exist", filePath.string().c_str());
+    return RC_ERROR_FILE_NOT_EXIST;
+  }
+
+  Bytes content;
+  if (RC_FAILURE(rc = FileUtils::readTextFromFile(filePath, content))) {
+    return rc;
+  }
+  Blob blob(content);
+  Bytes blobHash;
+  if (shouldSkipFile(relPath, blob.hash())) {
+    return RC_OK;
+  }
+
+  if (RC_FAILURE(rc = LVCSObject::saveObject(blob, blobHash))) {
+    return rc;
+  }
+
+  currentIndex_[relPath] = blobHash;
   return rc;
 }
 
@@ -51,12 +76,9 @@ LVCS_RC Add::addDir(const std::string& relPath) {
     LOG_ERROR("Directory %s does not exist", dirPath.string().c_str());
     return RC_ERROR_NOT_A_DIRECTORY;
   }
+
   auto files = FileUtils::getAllFiles(
       dirPath, PathDefinition::getInstance().ignoredPaths());
-
-  Indexes index;
-  Index::loadIndex(index);
-  Indexes lastCommitIndex = Status::buildIndexFromLastCommit();
 
   for (const auto& file : files) {
     auto relFilePath = fs::relative(file, sCWD).string();
@@ -67,21 +89,14 @@ LVCS_RC Add::addDir(const std::string& relPath) {
     }
     Blob blob(content);
     Bytes blobHash = blob.hash();
-    if (lastCommitIndex.find(relFilePath) != lastCommitIndex.end() &&
-        lastCommitIndex[relFilePath] == blobHash) {
-      continue;  // skip unchanged files
+    if (shouldSkipFile(relFilePath, blobHash)) {
+      continue;
     }
-    if (index.find(relFilePath) != index.end() &&
-        index[relFilePath] == blobHash) {
-      continue;  // skip already staged files
-    }
-
     LVCSObject::saveObject(blob, blobHash);
-    index[relFilePath] = blobHash;
+    currentIndex_[relFilePath] = blobHash;
     count++;
   }
 
-  Index::saveIndex(index);
   if (count > 0) {
     LOG_INFO("Added %d files from directory %s", count,
              dirPath.string().c_str());
@@ -91,7 +106,10 @@ LVCS_RC Add::addDir(const std::string& relPath) {
   return rc;
 }
 
-LVCS_RC Add::addPath(const std::string& relPath) {
+LVCS_RC Add::add(const std::string& relPath) {
+  loadIndex();
+  LVCS_RC rc = RC_OK;
+
   fs::path fullPath = sCWD / relPath;
   if (!fs::exists(fullPath)) {
     LOG_ERROR("File or directory %s does not exist", fullPath.string().c_str());
@@ -99,13 +117,76 @@ LVCS_RC Add::addPath(const std::string& relPath) {
   }
 
   if (fs::is_regular_file(fullPath)) {
-    return addFile(relPath);
+    if (RC_FAILURE(rc = addFile(relPath))) {
+      LOG_ERROR("Failed to add file %s: %d", fullPath.string().c_str(), rc);
+      return rc;
+    }
   } else if (fs::is_directory(fullPath)) {
-    return addDir(relPath);
+    if (RC_FAILURE(rc = addDir(relPath))) {
+      LOG_ERROR("Failed to add directory %s: %d", fullPath.string().c_str(),
+                rc);
+      return rc;
+    }
   } else {
     LOG_ERROR("Unsupported file type for %s", fullPath.string().c_str());
     return RC_ERROR_UNKNOWN;
   }
+
+  saveIndex();
+  return rc;
+}
+
+LVCS_RC Add::add(const std::vector<std::string>& relPaths) {
+  loadIndex();
+  for (const auto& relPath : relPaths) {
+    fs::path fullPath = sCWD / relPath;
+    if (!fs::exists(fullPath)) {
+      LOG_ERROR("File or directory %s does not exist",
+                fullPath.string().c_str());
+      return RC_ERROR_FILE_NOT_EXIST;
+    }
+
+    if (fs::is_regular_file(fullPath)) {
+      if (LVCS_RC rc; RC_FAILURE(rc = addFile(relPath))) {
+        LOG_ERROR("Failed to add file %s: %d", fullPath.string().c_str(), rc);
+      }
+    } else if (fs::is_directory(fullPath)) {
+      if (LVCS_RC rc; RC_FAILURE(rc = addDir(relPath))) {
+        LOG_ERROR("Failed to add directory %s: %d", fullPath.string().c_str(),
+                  rc);
+      }
+    } else {
+      LOG_ERROR("Unsupported file type for %s", fullPath.string().c_str());
+    }
+  }
+
+  saveIndex();
+  return RC_OK;
+}
+
+LVCS_RC Add::loadIndex() {
+  Index::loadIndex(currentIndex_);
+  lastCommitIndex_ = Status::buildIndexFromLastCommit();
+  return RC_OK;
+}
+
+LVCS_RC Add::saveIndex() {
+  LVCS_RC rc = RC_OK;
+  rc = Index::saveIndex(currentIndex_);
+  return rc;
+}
+
+bool Add::shouldSkipFile(const std::string& relPath, const Bytes& blobHash) {
+  bool ret = false;
+  if (lastCommitIndex_.find(relPath) != lastCommitIndex_.end() &&
+      lastCommitIndex_[relPath] == blobHash) {
+    ret = true;  // skip files already in last commit with same content
+  }
+  if (currentIndex_.find(relPath) != currentIndex_.end() &&
+      currentIndex_[relPath] == blobHash) {
+    ret = true;  // skip files already in index with same content
+  }
+  return ret;
 }
 
 }  // namespace lvcs

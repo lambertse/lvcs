@@ -17,14 +17,8 @@ class AddStep : public Step {
   AddStep(std::vector<std::string> relPaths) : paths_(relPaths) {}
   ~AddStep() override = default;
   LVCS_RC execute() override {
-    LVCS_RC rc = RC_OK;
-    for (const auto& path : paths_) {
-      if (RC_FAILURE(rc = Add().addPath(path))) {
-        LOG_ERROR("Failed to add path %s: %d", path.c_str(), rc);
-        return rc;
-      }
-    }
-    return rc;
+    Add add;
+    return add.add(paths_);
   }
 
  private:
@@ -37,7 +31,7 @@ AddCommand::~AddCommand() = default;
 
 LVCS_RC AddCommand::parse(int argc, const char* argv[]) {
   LVCS_RC rc = RC_OK;
-  if(RC_FAILURE(LVCSCommand::parse(argc, argv))) {
+  if (RC_FAILURE(LVCSCommand::parse(argc, argv))) {
     return rc;
   }
   std::unique_ptr<cxxopts::Options> allocated(
