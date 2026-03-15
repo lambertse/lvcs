@@ -1,6 +1,7 @@
 #include "lvcs/Config.h"
 
 #include <fstream>
+#include <memory>
 
 #include "lvcs/Define.h"
 #include "lvcs/FileSystem.h"
@@ -12,7 +13,7 @@
 
 namespace lvcs {
 
-Config::Config() {
+Config::Config() : user_(nullptr), remote_(nullptr) {
   if (RC_FAILURE(loadConfig())) {
     LOG_ERROR("Failed to load config, using default configuration");
     configJson_ = nlohmann::json::object();
@@ -121,19 +122,9 @@ LVCS_RC Config::setRemote(const std::shared_ptr<Remote>& remote) {
   return RC_OK;
 }
 
-User Config::getUser() {
-  if (user_) {
-    return *user_;
-  }
-  return User();
-}
+std::shared_ptr<User> Config::getUser() const { return user_; }
 
-Remote Config::getRemote() {
-  if (remote_) {
-    return *remote_;
-  }
-  return Remote();
-}
+std::shared_ptr<Remote> Config::getRemote() const { return remote_; }
 
 nlohmann::json Config::getConfigJson() const { return configJson_; }
 

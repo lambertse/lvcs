@@ -43,6 +43,7 @@
 #define RC_ERROR_INDEX_LOAD_FAILED                            RC_ERROR_REPOSIOTORY_BEGIN - 7
 #define RC_ERROR_OBJECT_DESERIALIZE_FAILED                    RC_ERROR_REPOSIOTORY_BEGIN - 8
 #define RC_ERROR_COMMIT_EMPTY_MESSAGE                         RC_ERROR_REPOSIOTORY_BEGIN - 9
+#define RC_ERROR_LOCAL_USER_NOT_EXISTS                        RC_ERROR_REPOSIOTORY_BEGIN - 10
 #define RC_ERROR_REPOSIOTORY_END                              RC_ERROR_REPOSIOTORY_BEGIN - 100
 
 #define RC_ERROR_FILE_BEGIN                                   RC_ERROR_REPOSIOTORY_END - 1

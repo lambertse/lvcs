@@ -12,6 +12,7 @@ int main(int argc, const char* argv[]) {
   LVCS_RC rc = 0;
   rc = command->execute();
   if (RC_SUCCESS(rc)) {
+
     LOG_INFO("Command executed successfully");
   } else {
     LOG_ERROR("Command execution failed with code %d", rc);

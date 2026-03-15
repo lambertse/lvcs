@@ -35,6 +35,14 @@ Commit Commit::createCommit(const std::string& title,
 
 LVCS_RC Commit::commit() {
   LVCS_RC rc = RC_OK;
+  if (author_ == nullptr) {
+    LOG_ERROR("Author information is missing, cannot commit");
+    LOG_ERROR(
+        "Please set user name and email in config using 'lvcs config "
+        "--user.name <name> --user.email <email>'");
+    return RC_ERROR_LOCAL_USER_NOT_EXISTS;
+  }
+
   if (rc = init(); RC_FAILURE(rc)) {
     LOG_ERROR("Failed to initialize commit object: %d", rc);
     return rc;
@@ -75,6 +83,11 @@ LVCS_RC Commit::init() {
 
 Bytes Commit::serializeCommit() const {
   std::ostringstream oss;
+  if (!author_ || !committer_) {
+    LOG_ERROR(
+        "Author or committer information is missing, cannot serialize commit");
+    return {};
+  }
   oss << constant::TREE << treeHash_ << "\n";
   for (const auto& parentHash : parentHashes_) {
     oss << constant::PARENT << parentHash << "\n";
@@ -128,8 +141,8 @@ Commit::Commit(std::shared_ptr<User> author, std::shared_ptr<User> committer,
                const std::string& title, const std::string& message,
                const Bytes& treeHash, const std::vector<Bytes>& parentHashes,
                time_t timeStamp)
-    : author_(std::move(author)),
-      committer_(std::move(committer)),
+    : author_(author),
+      committer_(committer),
       title_(title),
       message_(message),
       treeHash_(treeHash),
@@ -137,7 +150,7 @@ Commit::Commit(std::shared_ptr<User> author, std::shared_ptr<User> committer,
       LVCSObject(LVCSObjectType::COMMIT, {}) {
   if (!author_) {
     Config config;
-    author_ = std::make_shared<User>(config.getUser());
+    author_ = config.getUser();
   }
   if (!committer_) {
     committer_ = author_;

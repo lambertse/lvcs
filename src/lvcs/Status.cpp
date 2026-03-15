@@ -114,10 +114,10 @@ void Status::collectUnstagedFiles(const Indexes& lastCommitIndex,
 
 void Status::collectUntrackedFiles(const Indexes& lastCommitIndex,
                                    const Indexes& currentIndex,
-                                   const FileBlobMap& currentBlobHashes) {
+                                   const FileBlobMap& workingBlobHash) {
   LOG_VERBOSE("Collecting untracked files...");
-  // Untracked files: in working dir but not in last commit
-  for (const auto& [wRelPath, wBlobHash] : currentBlobHashes) {
+  // Untracked files: in working dir but not in index and last commit
+  for (const auto& [wRelPath, _] : workingBlobHash) {
     if (currentIndex.find(wRelPath) == currentIndex.end() &&
         lastCommitIndex.find(wRelPath) == lastCommitIndex.end()) {
       untrackedFiles_.push_back(wRelPath);

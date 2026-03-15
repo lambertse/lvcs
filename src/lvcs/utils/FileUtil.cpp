@@ -17,8 +17,7 @@ LVCS_RC writeTextToFile(const fs::path& file_path, const std::string& content,
     if (!ofs) {
       return RC_ERROR_FILE_WRITE_FAILED;
     }
-    ofs << content;
-    ofs.close();
+    ofs.write(content.data(), content.size());
     return RC_OK;
   } catch (const std::exception& e) {
     LOG_ERROR("Failed to write to file %s: %s", file_path.string().c_str(),

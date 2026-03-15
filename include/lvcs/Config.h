@@ -19,8 +19,8 @@ class Config {
 
   LVCS_RC setUser(const std::shared_ptr<User>& user);
   LVCS_RC setRemote(const std::shared_ptr<Remote>& remote);
-  User getUser();
-  Remote getRemote();
+  std::shared_ptr<User> getUser() const;
+  std::shared_ptr<Remote> getRemote() const;
   LVCS_RC save();
 
  private:
