@@ -118,7 +118,8 @@ LVCS_RC Commit::__commit(Bytes& outCommitHash) {
   }
 
   Branch::setBranchCommit(branchName_, commitHash);
-  Index::saveIndex({});
+  // Index::saveIndex({});
+  //
   outCommitHash = std::move(commitHash);
   return rc;
 }
