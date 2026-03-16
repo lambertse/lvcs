@@ -14,6 +14,10 @@ set(PROJECT_LIB_NAME ${PROJECT_NAME}lib)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# USE_SHA1 or USE_SHA256
+add_compile_definitions(HASHTYPE_SHA256)
+#
+
 # Define compile flags for Debug and Release modes
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0")
 set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -g -O0")

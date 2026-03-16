@@ -4,7 +4,7 @@
 #include <iomanip>
 #include <sstream>
 
-namespace lvcs::utils {
+namespace lvcs {
 
 constexpr std::array<uint32_t, 64> SHA256::K;
 
@@ -32,17 +32,25 @@ void SHA256::update(const uint8_t* data, size_t length) {
   }
 }
 
+void SHA256::update(std::istream& is) {
+  while (is.good()) {
+    uint8_t sbuf[64];
+    is.read(reinterpret_cast<char*>(sbuf), 64 - m_blocklen);
+    update(sbuf, static_cast<size_t>(is.gcount()));
+  }
+}
+
 void SHA256::update(const Bytes& data) {
   update(reinterpret_cast<const uint8_t*>(data.c_str()), data.size());
 }
 
-Digest SHA256::digest() {
+Bytes SHA256::get() {
   Digest hash;
 
   pad();
   revert(hash);
 
-  return hash;
+  return toBytes(hash);
 }
 
 uint32_t SHA256::rotr(uint32_t x, uint32_t n) {
@@ -160,4 +168,4 @@ Bytes SHA256::toBytes(const Digest& digest) {
 
   return s.str();
 }
-}  // namespace lvcs::utils
+}  // namespace lvcs

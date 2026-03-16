@@ -1,3 +1,4 @@
+#include <istream>
 #pragma one
 
 #include <array>
@@ -6,15 +7,18 @@
 
 #include "lvcs/Types.h"
 
-namespace lvcs::utils {
+namespace lvcs {
 class SHA256 {
  public:
   SHA256();
-  void update(const uint8_t* data, size_t length);
   void update(const Bytes& data);
-  Digest digest();
+  void update(std::istream& is);
 
-  static Bytes toBytes(const Digest& digest);
+  Bytes get();
+
+ private:
+  Bytes toBytes(const Digest& digest);
+  void update(const uint8_t* data, size_t length);
 
  private:
   uint8_t m_data[64];
@@ -44,4 +48,4 @@ class SHA256 {
   void pad();
   void revert(Digest& hash);
 };
-}  // namespace lvcs::utils
+}  // namespace lvcs

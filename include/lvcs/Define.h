@@ -1,5 +1,16 @@
 #pragma once
 
+#if defined(HASHTYPE_SHA1)
+#define HASH_BYTE_SIZE 20
+#define HASH_HEX_SIZE 40
+#elif defined(HASHTYPE_SHA256)
+#define HASH_BYTE_SIZE 32
+#define HASH_HEX_SIZE 64
+#else
+#error \
+    "No hash function defined. Please define either USING_SHA1 or USING_SHA256."
+#endif
+
 // clang-format off
 #define LVCS_PATH                                 ".lvcs"
 #define LVCS_CONFIG_PATH                          ".lvcs/config"

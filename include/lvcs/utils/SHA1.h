@@ -3,17 +3,16 @@
 #include <cstdint>
 #include <iostream>
 #include <string>
+#include "lvcs/Types.h"
 
 namespace lvcs {
 class SHA1 {
  public:
   SHA1();
-  void update(const std::string& s);
+  void update(const Bytes& s);
   void update(std::istream& is);
 
-  std::string get();
-  static std::string from_file(const std::string& filename);
-
+  Bytes get();
  private:
   uint32_t digest[5];
   std::string buffer;

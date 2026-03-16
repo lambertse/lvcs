@@ -222,7 +222,7 @@ void SHA1::update(std::istream& is) {
  * Add padding and return the message digest.
  */
 
-std::string SHA1::get() {
+Bytes SHA1::get() {
   /* Total number of hashed bits */
   uint64_t total_bits = (transforms * BLOCK_BYTES + buffer.size()) * 8;
 
@@ -259,13 +259,6 @@ std::string SHA1::get() {
   reset(digest, buffer, transforms);
 
   return result.str();
-}
-
-std::string SHA1::from_file(const std::string& filename) {
-  std::ifstream stream(filename.c_str(), std::ios::binary);
-  SHA1 checksum;
-  checksum.update(stream);
-  return checksum.get();
 }
 
 }  // namespace lvcs

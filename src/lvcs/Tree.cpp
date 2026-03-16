@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "lvcs/Define.h"
 #include "lvcs/Index.h"
 #include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
@@ -24,8 +25,8 @@ Tree::Tree(const std::vector<TreeEntry>& entries)
   content_ = serializeEntries();
 }
 
-bool Tree::isValidHex40(const std::string& s) {
-  if (s.size() != kHashHexLen) return false;
+bool Tree::isValidHex(const std::string& s) {
+  if (s.size() != HASH_HEX_SIZE) return false;
   for (char c : s) {
     const bool is_digit = (c >= '0' && c <= '9');
     const bool is_low = (c >= 'a' && c <= 'f');
@@ -43,7 +44,7 @@ LVCS_RC Tree::addEntry(const TreeEntry& entry) {
   if (!isValidName(entry.name)) {
     return RC_ERROR_TREE_INVALID_NAME;
   }
-  if (!isValidHex40(entry.objHash)) {
+  if (!isValidHex(entry.objHash)) {
     return RC_ERROR_TREE_INVALID_HASH;
   }
 
@@ -64,7 +65,7 @@ Bytes Tree::serializeEntries() const {
             });
 
   Bytes data;
-  data.reserve(sortedEntries.size() * (10 + 1 + kHashRawLen));
+  data.reserve(sortedEntries.size() * (10 + 1 + HASH_BYTE_SIZE));
 
   for (const auto& entry : sortedEntries) {
     const std::string hdr =
@@ -73,7 +74,7 @@ Bytes Tree::serializeEntries() const {
     data += hdr;
     data.push_back('\0');
 
-    if (!isValidHex40(entry.objHash)) {
+    if (!isValidHex(entry.objHash)) {
       throw std::runtime_error("Invalid object hash length/content");
     }
     const Bytes raw = hexToBytes(entry.objHash);
@@ -117,13 +118,13 @@ LVCS_RC Tree::fromContent(const Bytes& data, Tree& outTree) {
       }
 
       const std::size_t hashStartIdx = nullIdx + 1;
-      if (hashStartIdx + kHashRawLen > data.size()) {
+      if (hashStartIdx + HASH_BYTE_SIZE > data.size()) {
         return RC_ERROR_TREE_DESERIALIZE_FAILED;
       }
 
       // Extract 20 raw bytes and convert to hex
       const Bytes rawHash(data.begin() + hashStartIdx,
-                          data.begin() + hashStartIdx + kHashRawLen);
+                          data.begin() + hashStartIdx + HASH_BYTE_SIZE);
       const std::string objHash = bytesToHex(rawHash);
 
       // Only accept known modes (expandable later)
@@ -140,7 +141,7 @@ LVCS_RC Tree::fromContent(const Bytes& data, Tree& outTree) {
       }
 
       outTree.entries_.push_back({modeEnum, name, objHash});
-      i = hashStartIdx + kHashRawLen;
+      i = hashStartIdx + HASH_BYTE_SIZE;
     }
 
     outTree.content_ = data;

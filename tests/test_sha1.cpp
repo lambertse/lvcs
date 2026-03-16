@@ -139,33 +139,3 @@ TEST(SHA1, StreamAndStringProduceSameDigest) {
   const std::string b = Sha1OfStream(data);
   EXPECT_EQ(a, b);
 }
-
-TEST(SHA1, FromFile_ComputesExpectedDigest) {
-  // Create a temporary file
-  namespace fs = std::filesystem;
-  const fs::path tmpDir = fs::temp_directory_path();
-  const fs::path filePath = tmpDir / "sha1_test_temp.bin";
-
-  const std::string contents =
-      "File content under test.\n"
-      "Line 2.\n"
-      "Binary:\x00\x01\x02\xff";
-
-  {
-    std::ofstream ofs(filePath, std::ios::binary);
-    ASSERT_TRUE(ofs.good());
-    ofs.write(contents.data(), static_cast<std::streamsize>(contents.size()));
-    ASSERT_TRUE(ofs.good());
-  }
-
-  // Compute expected via in-memory path
-  const std::string expected = Sha1OfString(contents);
-
-  // Compare with from_file()
-  const std::string got = SHA1::from_file(filePath.string());
-  EXPECT_EQ(got, expected);
-
-  // Cleanup
-  std::error_code ec;
-  fs::remove(filePath, ec);
-}

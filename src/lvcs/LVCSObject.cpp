@@ -7,7 +7,7 @@
 #include "lvcs/PathDefinition.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/utils/FileUtil.h"
-#include "lvcs/utils/SHA1.h"
+#include "lvcs/utils/Hash.h"
 #include "lvcs/utils/Zlib.h"
 
 namespace lvcs {
@@ -23,9 +23,9 @@ LVCSObject::LVCSObject(LVCSObjectType type, std::string content)
 LVCSObjectType LVCSObject::type() const { return type_; }
 
 Bytes LVCSObject::hash() const {
-  SHA1 sha1;
-  sha1.update(rawBuffer());
-  return sha1.get();
+  Hash hash;
+  hash.update(rawBuffer());
+  return hash.get();
 }
 
 Bytes LVCSObject::serialize(LVCSObject object) {

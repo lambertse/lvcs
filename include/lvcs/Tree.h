@@ -41,11 +41,8 @@ class Tree : public LVCSObject {
   Bytes serializeEntries() const;
 
  private:
-  static constexpr std::size_t kHashRawLen = 20;  // bytes
-  static constexpr std::size_t kHashHexLen = 40;  // hex chars
-
   // helpers
-  static bool isValidHex40(const std::string& s);
+  static bool isValidHex(const std::string& s);
   static bool isValidName(const std::string& s);
 
   std::vector<TreeEntry> entries_;
