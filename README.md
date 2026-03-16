@@ -5,7 +5,7 @@
 
 ### Getting Started & Configuration
 - [ ] `lvcs init`
-  - [ ] `--initial-branch <name>`
+  - [x] `--initial-branch <name>`
   - [ ] `--bare`
 - [ ] `lvcs clone <url>`
   - [ ] `<url> <dir>`
@@ -19,8 +19,8 @@
 
 ### Staging & Snapshots
 - [x] `lvcs status`
-- [ ] `lvcs add`
-  - [ ] `<pathspec>`
+- [x] `lvcs add`
+  - [x] `<pathspec>`
 - [ ] `lvcs reset`
   - [ ] `--soft <commit>`
   - [ ] `--hard <commit>`
@@ -28,15 +28,12 @@
 
 ### Committing
 - [ ] `lvcs commit`
-  - [ ] `-m "<message>"`
-  - [ ] `-a`
+  - [x] `-m "<message>"`
   - [ ] `--amend`
   - [ ] `--no-edit`
-  - [ ] `--fixup=<commit>`
-  - [ ] `--squash=<commit>`
 
 ### Inspecting History
-- [ ] `lvcs log`
+- [x] `lvcs log`
 - [ ] `lvcs diff`
   - [ ] `<commit1> <commit2>`
   - [ ] `<pathspec>`
