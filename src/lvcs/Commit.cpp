@@ -33,7 +33,7 @@ Commit Commit::createCommit(const std::string& title,
   return Commit(author, committer, title, message, {}, {});
 }
 
-LVCS_RC Commit::commit() {
+LVCS_RC Commit::commit(CommitType type) {
   LVCS_RC rc = RC_OK;
   if (author_ == nullptr) {
     LOG_ERROR("Author information is missing, cannot commit");
@@ -43,7 +43,7 @@ LVCS_RC Commit::commit() {
     return RC_ERROR_LOCAL_USER_NOT_EXISTS;
   }
 
-  if (rc = init(); RC_FAILURE(rc)) {
+  if (rc = init(type); RC_FAILURE(rc)) {
     LOG_ERROR("Failed to initialize commit object: %d", rc);
     return rc;
   }
@@ -68,14 +68,35 @@ LVCS_RC Commit::commit() {
   return RC_OK;
 }
 
-LVCS_RC Commit::init() {
+LVCS_RC Commit::init(CommitType type) {
   LVCS_RC rc = RC_OK;
   Bytes treeHash;
   Tree::createTreeFromIndex(treeHash);
-
-  std::string parentCommit = Branch::getBranchCommit(branchName_);
   treeHash_ = std::move(treeHash);
-  parentHashes_ = {parentCommit};
+
+  std::string currentBranch = Branch::getCurrentBranch();
+  std::string currentCommitHash = Branch::getBranchCommit(currentBranch);
+  if (type == CommitType::AMEND) {
+    LVCSObject commitObj;
+    if (RC_FAILURE(rc = LVCSObject::loadObject(currentCommitHash, commitObj))) {
+      LOG_ERROR("Failed to load commit object %s: %d",
+                currentCommitHash.c_str(), rc);
+      return {};
+    }
+    Commit lastCommit = Commit::fromContent(commitObj.content());
+    parentHashes_ = lastCommit.getParentHashes();
+
+    // Destroy the last commit object since it will be replaced by the amended
+    // commit
+    if (RC_FAILURE(rc = LVCSObject::destroyObject(currentCommitHash))) {
+      LOG_ERROR("Failed to destroy last commit object %s: %d",
+                currentCommitHash.c_str(), rc);
+      return rc;
+    }
+
+  } else {
+    parentHashes_ = {currentCommitHash};
+  }
 
   content_ = serializeCommit();
   return rc;

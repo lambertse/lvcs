@@ -29,7 +29,7 @@
 ### Committing
 - [ ] `lvcs commit`
   - [x] `-m "<message>"`
-  - [ ] `--amend`
+  - [x] `--amend`
   - [ ] `--no-edit`
 
 ### Inspecting History

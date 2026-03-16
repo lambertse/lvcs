@@ -18,7 +18,9 @@ class Commit : public LVCSObject {
                              std::shared_ptr<User> author = nullptr,
                              std::shared_ptr<User> committer = nullptr);
   static Commit fromContent(const Bytes& content);
-  LVCS_RC commit();
+
+  enum class CommitType { NORMAL, AMEND };
+  LVCS_RC commit(CommitType type = CommitType::NORMAL);
 
   // Getters
   std::shared_ptr<User> getAuthor() const;
@@ -35,7 +37,7 @@ class Commit : public LVCSObject {
          const Bytes& treeHash, const std::vector<Bytes>& parentHashes,
          time_t timeStamp = 0);
 
-  LVCS_RC init();
+  LVCS_RC init(CommitType type = CommitType::NORMAL);
   Bytes serializeCommit() const;
   bool isWorkingDirClean() const;
   LVCS_RC __commit(Bytes& outCommitHash);

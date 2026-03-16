@@ -104,6 +104,20 @@ LVCS_RC LVCSObject::loadObject(const Bytes& hash, LVCSObject& outObject) {
   return RC_OK;
 }
 
+LVCS_RC LVCSObject::destroyObject(const Bytes& hash) {
+  if (hash.empty()) {
+    LOG_ERROR("Hash is empty");
+    return RC_ERROR_REPOSIOTORY_OBJECT_NOT_FOUND;
+  }
+  fs::path objPath = sObjectDir / hash.substr(0, 2) / hash.substr(2);
+  if (!fs::exists(objPath)) {
+    LOG_ERROR("Object with hash %s does not exist", hash.c_str());
+    return RC_ERROR_REPOSIOTORY_OBJECT_NOT_FOUND;
+  }
+  fs::remove(objPath);
+  return RC_OK;
+}
+
 Bytes LVCSObject::rawBuffer() const {
   std::ostringstream header;
   header << typeStr(type_) << " " << content_.size() << '\0';

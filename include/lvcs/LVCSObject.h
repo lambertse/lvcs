@@ -22,6 +22,7 @@ class LVCSObject {
 
   static LVCS_RC saveObject(const LVCSObject& object, Bytes& outHash);
   static LVCS_RC loadObject(const Bytes& hash, LVCSObject& outObject);
+  static LVCS_RC destroyObject(const Bytes& hash);
 
  private:
   Bytes rawBuffer() const;
