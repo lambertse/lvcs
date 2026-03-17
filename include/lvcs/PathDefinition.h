@@ -21,12 +21,13 @@ class PathDefinition {
   fs::path headsDir() const;
   fs::path headFile() const;
   fs::path indexFile() const;
+  fs::path commitEditMsgFile() const;
   std::unordered_set<fs::path> ignoredPaths() const;
 
  private:
   PathDefinition(fs::path lvcsDir, fs::path objectsDir, fs::path refsDir,
                  fs::path headsDir, fs::path headFile, fs::path indexFile,
-                 fs::path ignoreFile);
+                 fs::path commitEditMsgFile, fs::path ignoreFile);
   ~PathDefinition();
 
  private:
@@ -37,6 +38,7 @@ class PathDefinition {
   fs::path headsDir_;
   fs::path headFile_;
   fs::path indexFile_;
+  fs::path commitEditMsgFile_;
   fs::path ignoreFile_;
 };
 

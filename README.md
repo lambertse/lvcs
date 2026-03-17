@@ -4,15 +4,12 @@
 ## lvcs Commands – Checklist
 
 ### Getting Started & Configuration
-- [ ] `lvcs init`
+- [x] `lvcs init`
   - [x] `--initial-branch <name>`
-  - [ ] `--bare`
 - [ ] `lvcs clone <url>`
   - [ ] `<url> <dir>`
   - [ ] `--branch <name>`
-- [ ] `lvcs config`
-  - [ ] `--global`
-  - [ ] `--local`
+- [x] `lvcs config`
   - [x] `--user-name "<name>"`
   - [x] `--user-email "<email>"`
   - [x] `--list`
@@ -27,10 +24,10 @@
   - [ ] `<pathspec>`
 
 ### Committing
-- [ ] `lvcs commit`
+- [x] `lvcs commit`
   - [x] `-m "<message>"`
   - [x] `--amend`
-  - [ ] `--no-edit`
+  - [x] `--no-edit`
 
 ### Inspecting History
 - [x] `lvcs log`

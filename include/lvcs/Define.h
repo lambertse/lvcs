@@ -22,4 +22,5 @@
 #define LVCS_REFS_PATH                            ".lvcs/refs"
 #define LVCS_HEADS_PATH                           ".lvcs/refs/heads"
 #define LVCS_IGNORE_PATH                          ".lvcsignore"
+#define LVCS_COMMIT_EDITMSG_PATH                  ".lvcs/COMMIT_EDITMSG"
 // clang-format on

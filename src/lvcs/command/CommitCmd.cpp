@@ -2,13 +2,19 @@
 
 #include <cxxopts/cxxopts.hpp>
 #include <memory>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
+#include <vector>
 
 #include "lvcs/Branch.h"
 #include "lvcs/Commit.h"
 #include "lvcs/Logger.h"
+#include "lvcs/PathDefinition.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/Step.h"
 #include "lvcs/Types.h"
+#include "lvcs/utils/FileUtil.h"
 
 namespace lvcs {
 
@@ -122,8 +128,73 @@ LVCS_RC CommitStep::collectCommitInfo(bool isNoEdit, std::string& outTitle,
                                       std::string& outMessage) {
   LVCS_RC rc = RC_OK;
   if (!isNoEdit) {
-    // Create a temporary file with the commit message template
-    // TODO: implement this function
+    const fs::path editMsgPath =
+        PathDefinition::getInstance().commitEditMsgFile();
+
+    // Pre-populate COMMIT_EDITMSG with the previous commit's message.
+    auto branch = Branch::getCurrentBranch();
+    std::string lastCommitHash = Branch::getBranchCommit(branch);
+    std::string prevTitle, prevMessage;
+    if (!lastCommitHash.empty()) {
+      LVCSObject commitObj;
+      if (RC_SUCCESS(LVCSObject::loadObject(lastCommitHash, commitObj))) {
+        Commit lastCommit = Commit::fromContent(commitObj.content());
+        prevTitle = lastCommit.getTitle();
+        prevMessage = lastCommit.getMessage();
+      }
+    }
+    std::string tmpl;
+    if (!prevTitle.empty()) tmpl += prevTitle + "\n";
+    if (!prevMessage.empty()) tmpl += "\n" + prevMessage + "\n";
+    tmpl +=
+        "\n"
+        "# Please enter the commit message for your changes.\n"
+        "# The first line is the title; leave a blank line before the body.\n"
+        "# Lines starting with '#' will be ignored.\n"
+        "# An empty message aborts the commit.\n";
+    if (RC_FAILURE(FileUtils::writeTextToFile(editMsgPath, tmpl))) {
+      LOG_ERROR("Failed to write COMMIT_EDITMSG");
+      return RC_ERROR_FILE_WRITE_FAILED;
+    }
+
+    // Open $VISUAL or $EDITOR, fall back to vi.
+    const char* editor = getenv("VISUAL");
+    if (!editor) editor = getenv("EDITOR");
+    if (!editor) editor = "vi";
+    std::string cmd = std::string(editor) + " " + editMsgPath.string();
+    if (system(cmd.c_str()) != 0) {
+      LOG_ERROR("Editor exited with error");
+      return RC_ERROR_UNKNOWN;
+    }
+
+    // Read back, strip comment lines, split title from body.
+    std::string content;
+    if (RC_FAILURE(FileUtils::readTextFromFile(editMsgPath, content))) {
+      LOG_ERROR("Failed to read COMMIT_EDITMSG");
+      return RC_ERROR_FILE_READ_FAILED;
+    }
+
+    std::istringstream iss(content);
+    std::string line;
+    std::vector<std::string> lines;
+    while (std::getline(iss, line)) {
+      if (!line.empty() && line[0] == '#') continue;
+      lines.push_back(line);
+    }
+    while (!lines.empty() && lines.back().empty()) lines.pop_back();
+
+    if (lines.empty()) {
+      LOG_ERROR("Aborting commit due to empty commit message");
+      return RC_ERROR_COMMIT_EMPTY_MESSAGE;
+    }
+
+    outTitle = lines[0];
+    size_t bodyStart = 1;
+    while (bodyStart < lines.size() && lines[bodyStart].empty()) bodyStart++;
+    for (size_t i = bodyStart; i < lines.size(); i++) {
+      if (i > bodyStart) outMessage += "\n";
+      outMessage += lines[i];
+    }
   } else {
     auto branch = Branch::getCurrentBranch();
     std::string lastCommitHash = Branch::getBranchCommit(branch);
