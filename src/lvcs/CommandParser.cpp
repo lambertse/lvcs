@@ -7,6 +7,7 @@
 #include "lvcs/command/AddCmd.h"
 #include "lvcs/command/CloneCmd.h"
 #include "lvcs/command/CommitCmd.h"
+#include "lvcs/command/CompletionCmd.h"
 #include "lvcs/command/ConfigCmd.h"
 #include "lvcs/command/InitCmd.h"
 #include "lvcs/command/LogCmd.h"
@@ -53,6 +54,10 @@ ICommandPtr parseCommandType(const char* commandType) {
     return std::make_shared<AddCommand>();
   } else if (strcmp(commandType, "commit") == 0) {
     return std::make_shared<CommitCommand>();
+  } else if (strcmp(commandType, "completion") == 0) {
+    return std::make_shared<CompletionCommand>();
+  } else if (strcmp(commandType, "_complete") == 0) {
+    return std::make_shared<InternalCompleteCommand>();
   }
   return nullptr;
 }

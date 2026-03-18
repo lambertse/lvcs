@@ -9,27 +9,28 @@
 #define COLOR_VERBOSE "\033[34m"  // Blue
 #define COLOR_WARN "\033[33m"     // Yellow
 
-// Log macros
+// All log macros write to stderr so that stdout remains clean for program
+// output (e.g. `lvcs _complete` candidates, `lvcs log` entries, etc.).
 #define LOG_INFO(fmt, ...) \
-  printf(COLOR_INFO COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  fprintf(stderr, COLOR_INFO COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_DEBUG(fmt, ...) \
-  printf(COLOR_DEBUG COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  fprintf(stderr, COLOR_DEBUG COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_ERROR(fmt, ...) \
   fprintf(stderr, COLOR_ERROR COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_VERBOSE(fmt, ...) \
-  printf(COLOR_VERBOSE COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  fprintf(stderr, COLOR_VERBOSE COLOR_RESET fmt "\n", ##__VA_ARGS__)
 
 #define LOG_WARN(fmt, ...) \
-  printf(COLOR_WARN COLOR_RESET fmt "\n", ##__VA_ARGS__)
+  fprintf(stderr, COLOR_WARN fmt COLOR_RESET "\n", ##__VA_ARGS__)
 
 #define LOG_RED(fmt, ...) \
-  printf(COLOR_ERROR fmt COLOR_RESET "\n", ##__VA_ARGS__)
+  fprintf(stderr, COLOR_ERROR fmt COLOR_RESET "\n", ##__VA_ARGS__)
 
 #define LOG_GREEN(fmt, ...) \
-  printf(COLOR_INFO fmt COLOR_RESET "\n", ##__VA_ARGS__)
+  fprintf(stderr, COLOR_INFO fmt COLOR_RESET "\n", ##__VA_ARGS__)
 
 #define LOG_YELLOW(fmt, ...) \
-  printf(COLOR_WARN fmt COLOR_RESET "\n", ##__VA_ARGS__)
+  fprintf(stderr, COLOR_WARN fmt COLOR_RESET "\n", ##__VA_ARGS__)

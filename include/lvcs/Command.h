@@ -14,7 +14,12 @@ enum class CommandType {
   LOG,
   STATUS,
   CONFIG,
-  REMOTE
+  REMOTE,
+
+  // Bash/Zsh/Fish completion commands (not intended to be called directly by users)
+  COMPLETION,
+  INTERNAL_COMPLETE
+  //
 };
 
 using ICommandPtr = std::shared_ptr<class ICommand>;

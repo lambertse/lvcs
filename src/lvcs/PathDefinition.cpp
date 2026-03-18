@@ -16,6 +16,7 @@ PathDefinition& PathDefinition::getInstance() {
                                  LVCS_IGNORE_PATH);
   return instance;
 }
+
 PathDefinition::PathDefinition(fs::path lvcsDir, fs::path objectsDir,
                                fs::path refsDir, fs::path headsDir,
                                fs::path headFile, fs::path indexFile,

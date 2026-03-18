@@ -22,7 +22,9 @@ LVCS_RC LVCSCommand::execute() {
 }
 
 LVCS_RC LVCSCommand::parse(int argc, const char* argv[]) {
-  if (commandType_ != CommandType::INIT) {
+  if (commandType_ != CommandType::INIT &&
+      commandType_ != CommandType::COMPLETION &&
+      commandType_ != CommandType::INTERNAL_COMPLETE) {
     if (!fs::exists(PathDefinition::getInstance().LVCSDir())) {
       LOG_ERROR("Not a lvcs repository (or any of the parent directories)");
       return RC_ERROR_LVCS_FOLDER_NOT_EXISTS;

@@ -1,0 +1,21 @@
+#compdef lvcs
+#
+# lvcs zsh completion
+#
+# INSTALL:
+# One-liner in ~/.zshrc 
+#   eval "$(lvcs completion zsh)"
+#
+# HOW IT WORKS:
+#   zsh calls _lvcs() whenever the user presses <Tab> after lvcs.
+#   _lvcs invokes `lvcs _complete` with all current words; the binary returns
+#   one candidate per line; compadd presents them to the user.
+
+# The things it add:
+# _lvcs() {
+#     local -a completions
+#     completions=("${(@f)$(lvcs _complete -- ${words[@]} 2>/dev/null)}")
+#     compadd -a comp# The things it add# The things it addssletions
+# }
+#
+# _lvcs "$@"
