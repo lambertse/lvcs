@@ -3,6 +3,7 @@
 #include <cxxopts/cxxopts.hpp>
 
 #include "lvcs/Command.h"
+#include "lvcs/Logger.h"
 #include "lvcs/ReturnCode.h"
 #include "lvcs/command/AddCmd.h"
 #include "lvcs/command/CloneCmd.h"
@@ -55,8 +56,10 @@ ICommandPtr parseCommandType(const char* commandType) {
   } else if (strcmp(commandType, "commit") == 0) {
     return std::make_shared<CommitCommand>();
   } else if (strcmp(commandType, "completion") == 0) {
+    Logger::setLevel(LogLevel::NONE);
     return std::make_shared<CompletionCommand>();
   } else if (strcmp(commandType, "_complete") == 0) {
+    Logger::setLevel(LogLevel::NONE);
     return std::make_shared<InternalCompleteCommand>();
   }
   return nullptr;
